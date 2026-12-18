@@ -991,3 +991,18 @@ template3 系列组件（文案为占位示例，按素材替换；全部 inline
 - "用 template_qa，把以下病友关注主题的 Q&A 生成科普文章"
 - "用临床卡片组件，把这几个在招的 RAS 抑制剂各做成一张卡（紫色），末尾附中心速查"
 - "用药物介绍胶囊卡，把这段药物资料整理成卡（机制没披露就写未披露）"
+
+## 推送到草稿箱（2026-12-18 新增，Muse）
+
+文章生成并经用户确认后，可用官方 API 直推草稿箱，不必手动粘贴：
+
+```bash
+python3 scripts/push-draft.py check
+python3 scripts/push-draft.py push 文章.html --title "标题(<=32字)" --cover 封面.jpg --author 小胰宝 --digest 摘要 [--account xiaoyibao]
+```
+
+- 凭据在 `~/mp-<账号>-wechat.env`（AppID= / APP_secret=，本人填，不经聊天）；默认账号 xiaoyibao，换号加新 env 文件并用 --account 指定。
+- 外链图（Unsplash/COS）自动换微信图床，mmbiz 保留；封面必填；推后自动回读核对并报 media_id。
+- **硬限制：正文 <20000 字符**（draft/add 上限）。本技能长文常超（examples 实测 23k–37k），瘦身救不回来——超限时脚本明确拒绝，改拆篇或后台手动粘贴。生成阶段想走 API 推送的文章，控制篇幅和组件密度。
+- 只到草稿箱，没有发表/群发命令；发表由用户本人在后台点。40164=出口 IP 不在白名单，脚本会重试并报 IP。
+- 2026-12-18 实测：云南白药例文（13,118 字符）推草稿成功并回读一致。
