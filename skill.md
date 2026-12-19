@@ -1003,9 +1003,14 @@ python3 scripts/push-draft.py push 文章.html --title "标题(<=32字)" --cover
 
 - 凭据在 `~/mp-<账号>-wechat.env`（AppID= / APP_secret=，本人填，不经聊天）；默认账号 xiaoyibao，换号加新 env 文件并用 --account 指定。
 - 外链图（Unsplash/COS）自动换微信图床，mmbiz 保留；封面必填；推后自动回读核对并报 media_id。
-- **硬限制：正文 <20000 字符**（draft/add 上限）。本技能长文常超（examples 实测 23k–37k），瘦身救不回来——超限时脚本明确拒绝，改拆篇或后台手动粘贴。生成阶段想走 API 推送的文章，控制篇幅和组件密度。
+- **硬约束：推送草稿箱正文须 `<20000` 字符**（微信 `draft/add` 上限，含换图床后的 `mmbiz.qpic.cn` URL 增量；`examples` 中未精简长文常达 23k–37k）。准备走 API 推送的文章，在生成阶段必须主动控体积，**禁止靠删减核心文字或配图凑字数**：
+  1. **外层继承排版**：在最外层 `<section>` 统一声明 `font-family` / `color` / `line-height` / `font-size`，不要在每个 `<p>` 里重复写相同样式。
+  2. **合并同类列表**：连续条目用单个 `<p>` + `<br>• ` 连接，不要拆成数十个带重样式的 `<p>`/`<span>`。
+  3. **轻量化装饰**：章节分隔线用单行短 CSS 竖/横条（如 `width:40px;height:3px`），避免反复堆砌长内联菱形/复杂嵌套。
+  4. **预留换图床余量**：`push-draft.py` 在 `rehost()` 后再判定 `<20000`，建议本地瘦身阶段控制在 `<=19,000` 字符（每张图片换为 `mmbiz.qpic.cn` 约增 90–120 字符）。
+  5. 若正文纯文本本身过大、精简样式后仍超限，明确告知用户并改走**拆篇**或**135 编辑器/后台手动粘贴**（编辑器上限更高）。
 - 只到草稿箱，没有发表/群发命令；发表由用户本人在后台点。40164=出口 IP 不在白名单，脚本会重试并报 IP。
-- 2026-12-18 实测：云南白药例文（13,118 字符）推草稿成功并回读一致。
+- 实测记录：2026-12-18 云南白药例文（13,118 字符）推草稿成功；2026-12-19《中国癌症负担与防控综述》（纯文本 ~8,290 字符 + 5 张论文配图 + 完整 Nature 摘要要点译文）通过上述精简规则**零删减**压至 **19,158 字符**（换图床后），推草稿成功并回读一致。
 
 ## 配图生成（可选，触发式，2026-12-18 新增）
 
@@ -1018,9 +1023,19 @@ python3 scripts/push-draft.py push 文章.html --title "标题(<=32字)" --cover
 
 ### 流程
 1. 先读定稿，按章节列配图清单（哪段配、画面是什么、为什么），一般封面 1 + 正文 2-4 张，宁少勿滥；清单给用户看一眼或按用户指定直接做。
-2. 用当前 agent 自带的生图能力生成（Codex/Antigravity/WorkBuddy/ZCode 各用各的；没有生图能力的 agent 只输出英文生图提示词清单，不假装已生成）。
+2. **生图后端路由（按当前运行环境优先选，禁止空口声称已生成）：**
+   - **Gemini / Antigravity**：在 Antigravity 内优先调内置 `image-generator` 子智能体（Nano Banana）；或任意可跑 shell 的 agent 直接调本机 `gemini-api` CLI（默认推荐 **Nano Banana 3**）：
+     ```bash
+     gemini-api image "<英文生图提示词>" \
+       -m gemini-nano-banana-3 \
+       --aspect-ratio 16:9 --image-size 2K \
+       --out <输出原图路径.jpg>
+     ```
+     （注意：`gemini-api` 默认模型是 `gemini-nano-banana-2.1`，需显式传 `-m gemini-nano-banana-3`；实测返回 `image/jpeg`，输出后缀用 `.jpg` 即可，若误用 `.png` 后缀 `prepare-images.py` 也能正常读取转换；如需封面+1:1 共用原图，传 `--aspect-ratio 16:9` 或 `3:2` 并把主体放正中。）
+   - **Codex**：在 Codex 环境直接调用其内置 `image_generation` 能力生成原图到本地。
+   - **无原生生图能力且本机无 `gemini-api` 凭据的其他 agent**：先跑 `which gemini-api && gemini-api whoami` 确认；仍不可用时，只输出英文生图提示词清单，不假装已生成。
 3. 生图提示词统一风格：与所选模板色系一致（把主色写进提示词）、扁平插画或柔和医疗插画、留白、**图内不放文字**（AI 中文必出错；标题要上图时事后用程序叠字）。
-4. `scripts/prepare-images.py` 加工尺寸，本地路径插进 HTML，push-draft.py 会自动换微信图床。
+4. **尺寸后处理（非生图）**：用 `scripts/prepare-images.py`（底层调用 macOS 自带的 `sips` 缩放/裁剪/压缩工具）把原图加工为微信发布规格（正文图宽 `1080` 且 `<1MB`、封面 `900×383`、方图 `1080×1080`），将本地输出路径插进 HTML；`push-draft.py` 推草稿时会自动换微信图床。
 5. 推草稿前把图发用户确认；用户说换哪张就只重做哪张。
 
 ### 医学配图红线

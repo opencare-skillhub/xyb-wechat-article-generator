@@ -1,0 +1,32 @@
+# 开发日志（CHANGELOG）
+
+版本命名采用日期语义 `vYYYY.MM.DD`，与 Git Tag 及 GitHub Release 保持一致。
+
+## v2026.12.19
+
+### 升级要点
+
+- **官方 API 直推草稿箱（`scripts/push-draft.py`）**
+  - 免去手动复制到 135 编辑器的步骤：自动把外链图 / 本地图通过 `media/uploadimg` 上传到微信图床（`mmbiz.qpic.cn`），上传永久封面素材，调用 `draft/add` 并 `draft/get` 回读校验。
+  - 设计上只到草稿箱，不自动发表 / 群发 / 删草稿，正式发表由人工在公众号后台点击。
+- **新增 2 万字符硬约束（`skill.md`）**
+  - 明确 `draft/add` 换图床后 `<20000` 字符上限的工程控体积策略：外层 `<section>` 继承排版、连续列表合并为 `<p>` + `<br>• `、轻量化装饰分隔条、预留换图床余量（本地建议 `<=19,000` 字符），**禁止靠删减核心文字或配图凑字数**；实在超限则拆篇或改走 135 编辑器/后台手动粘贴。
+  - 2026-12-19 端到端实测：《中国癌症负担与防控综述》（`template3` 翡翠绿 + Nature 摘要/6 条要点译文 + 参考长文 84 块正文零删减 + 5 张论文配图）经精简后换图床实测 **19,158 字符**，推草稿成功并回读一致。
+- **可选触发式 AI 配图与明确后端路由（`skill.md` + `scripts/prepare-images.py`）**
+  - 写入三条明确生图后端路由：Antigravity `image-generator`、Codex 原生 `image_generation`、`gemini-api -m gemini-nano-banana-3`（Nano Banana 3；已注明默认是 `2.1`，需显式传 `-m`，且实测返回 JPEG 建议用 `.jpg` 后缀，11 秒出图）。
+  - 明确 `scripts/prepare-images.py` 只是 macOS `sips` 后处理工具，负责裁剪 / 缩放 / 压到 `<1MB`（正文宽 1080、封面 `900×383`、方图 `1080×1080`），不负责生图。
+- **社区授权引导与一键上手提示词（`README.md`）**
+  - 在 README 与 Agent 使用说明中明确：缺 `~/mp-<账号>-wechat.env` 或报 `40164` 时，Agent 应主动提醒使用者找社区管理员申请 **出口 IP 白名单 + `AppID` / `AppSecret`**（本地保存，不经聊天传输）。
+  - 新增「社区成员一键上手 / 升级提示词（2026-12 最新版）」与「2026-12 升级要点」，并提醒避免误加载 `~/.agent/skills/` 下的旧版副本。
+- **新模板与硬校验升级（累计）**
+  - 新增 `template_bm`（前沿速递杂志风，橙 / 紫 / 绿三色）和 `actionlist`（行动清单步骤风，六色）。
+  - 全模板头部 logo 统一为绝对地址 `xyb.png`（防微信编辑器二次编码 404）。
+  - `verify-article.py` 覆盖 10 项全检（含 foot 五件套与图片 URL 可移植性）。
+
+## 早期提交摘要（参考）
+
+- `2e93a4d` feat(images): 可选触发式配图生成，封面 2.35:1 + 1:1 安全区，医学红线
+- `44446fa` feat(draft): 官方 API 推送草稿箱，外链图换微信图床，2 万字符硬校验
+- `ad95172` feat(actionlist): 新增 actionlist 行动清单风模板系列（六色）
+- `d6f493b` fix(logo): 统一 logo 为完整 https 绝对地址，禁止本地相对路径
+- `2543c4f` feat(template_bm): 新增 bm 前沿速递风模板系列（橙/紫/绿三色）

@@ -325,9 +325,48 @@ python3 scripts/check-placeholders.py                    # 只改过 template8 �
 【第 5 步 · 交付】
 1. 预览前先把文件复制到 /tmp 再预览——预览服务会就地改写源文件，不是只动副本。
 2. 回一段「改了什么」的简报（200 字内），再给文件路径和「怎么粘进 135 编辑器」的步骤。
-3. 不外发 base64，不外链本地绝对路径。
+3. 如需通过 `scripts/push-draft.py` 推送草稿箱，先检查 `~/mp-<账号>-wechat.env` 与白名单；若未配置或报 `40164`，请提醒使用者联系社区管理员申请出口 IP 白名单及 `AppID` / `AppSecret` 信息（由使用者本人填入本地 env 文件，不要经聊天发送）。
+4. 不外发 base64，不外链本地绝对路径。
 ==拷贝结束==
 ```
+
+### 社区成员一键上手 / 升级提示词（2026-12 最新版）
+
+把下面整段发给你的 AI Agent（Codex / Antigravity / Claude Code / Cursor / Kiro 均可），即可自动拉取最新版、检查环境与生图能力、排版校验并直推草稿箱：
+
+```text
+请帮我安装或更新并使用「小胰宝公众号文章生成器」最新仓库：
+https://github.com/opencare-skillhub/xyb-wechat-article-generator.git
+
+1. 安装/更新与防错：
+   - 如果本地已有 ~/.agents/skills/xyb-wechat-article-generator，请执行 git pull 更新到最新；没有就 clone 到该目录。
+   - 检查 ~/.agent/skills/ 下是否有同名旧副本，有的话提醒我清理或避免误加载旧版。
+   - 仔细阅读 skill.md 和 README.md，以 ~/.agents/skills/ 下的新版为准。
+
+2. 生图与配图后处理（仅在我要求配图/封面时触发）：
+   - 生图优先级：Antigravity 用内置 image-generator（Nano Banana）；Codex 用内置 image_generation；其他环境若已装 gemini-api 且 whoami 正常，调用：
+     gemini-api image "<英文无字提示词>" -m gemini-nano-banana-3 --aspect-ratio 16:9 --image-size 2K --out <原图.jpg>
+     （注意默认是 2.1，必须显式传 -m gemini-nano-banana-3；实测返回 JPEG）。
+   - 若无任何生图能力，只输出英文提示词，不要假装已生成。
+   - 配图完成后用 scripts/prepare-images.py（底层 macOS sips）加工成微信规格：正文宽 1080 且 <1MB、封面 900×383（2.35:1，主体放中央兼顾 1:1 分享裁切）、方图 1080×1080。
+
+3. 排版与校验：
+   - 把我的素材/链接按指定模版与配色（未指定默认 template3 翡翠绿）生成纯 <section> inline style HTML，不删减核心文字与配图，foot 五件套逐字保留母版。
+   - 必须跑通 scripts/verify-article.py（10 项全绿）和 scripts/verify-layout.py（320/375px 无换行爆框与溢出）。
+   - 若准备走官方 API 推草稿箱，精简冗余重复 inline style，确保瘦身并换微信图床后正文 <20,000 字符（不要靠删文字凑字数）。
+
+4. 推送草稿箱与授权：
+   - 先跑 python3 scripts/push-draft.py check。
+   - 如果缺 ~/mp-<账号>-wechat.env 或报 40164（IP 不在白名单），立刻提醒我：去找社区管理员申请出口 IP 白名单 + 申请 AppID / AppSecret 信息，由我本人填入本地 env 文件（不要在聊天里发密钥）。
+   - 检查通过且我确认图文后，执行 push-draft.py push 推送到草稿箱（自动换微信图床 + 上传永久封面 + 回读核对），完成后告诉我 media_id、正文字符数与耗时；发表由我本人在公众号后台人工点击。
+```
+
+### 2026-12 升级要点（版本 `v2026.12.19`，完整记录见 [CHANGELOG.md](CHANGELOG.md)）
+
+- **官方 API 直推草稿箱（`scripts/push-draft.py`）**：新增免手动粘贴的官方草稿推送链路，自动将外链/本地图通过 `media/uploadimg` 换入微信图床（`mmbiz.qpic.cn`）、上传永久封面素材、推入草稿箱并 `draft/get` 回读核对。**仅到草稿箱，不自动群发/发表**；正文硬上限 `20,000` 字符（实测长文靠合并重复 inline style 也可零删减压进上限）。
+- **可选触发式 AI 配图与明确后端路由**：`skill.md` 明确写入 Antigravity `image-generator`、Codex 原生 `image_generation`、`gemini-api -m gemini-nano-banana-3`（Nano Banana 3）三条路由；`scripts/prepare-images.py` 仅做 macOS `sips` 尺寸后处理与压缩，不负责生图。
+- **新模板与规范统一**：新增 `template_bm`（前沿速递杂志风，橙/紫/绿）与 `actionlist`（行动清单步骤风，六色）；全模板头部 logo 统一为绝对地址 `xyb.png`（彻底避免微信二次编码 404）；`verify-article.py` 强化为 10 项全检（含 foot 五件套与 URL 可移植性）。
+- **社区授权提示**：README 与 Agent 提示词均已写明——未配置 `~/mp-<账号>-wechat.env` 或遇 `40164` 时，找社区管理员申请 **IP 白名单 + AppID / AppSecret**。
 
 ### 在 Kiro 中使用
 
@@ -355,11 +394,18 @@ python3 scripts/check-placeholders.py                    # 只改过 template8 �
 
 ### 发布到微信公众号
 
+**方式一：135 编辑器手动粘贴**
+
 1. 打开 [135编辑器](https://www.135editor.com)
 2. 点击"导入" → "HTML源码"
 3. 粘贴生成的 HTML 代码
 4. 微调后点"复制到公众号"
 5. 在微信公众号后台粘贴发布
+
+**方式二：官方 API 推送草稿箱（`scripts/push-draft.py`，正文须 `<20000` 字符）**
+
+- 首次使用或报 `40164`（IP 不在白名单）时，**请 Agent 提示使用者找社区管理员申请 IP 白名单 + 申请 `AppID` / `AppSecret` 信息**，由使用者本人写入 `~/mp-<账号>-wechat.env`（默认账号 `xiaoyibao`），不要经聊天传输密钥。
+- 校验命令：`python3 scripts/push-draft.py check`；推送后仅进入草稿箱，由人工在后台审核发表。
 
 > 注意：输出必须是**纯片段**（直接以 `<section>` 开头）。带 `<html>` 外壳或 `data-*` 属性
 > 的粘贴进编辑器会样式全丢，先跑 `restore-fragment.py` 还原。
