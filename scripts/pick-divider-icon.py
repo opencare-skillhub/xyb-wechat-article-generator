@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
-"""分隔线图标随机抽取器（小胰宝全站共用组件）。
+"""分隔线图标随机抽取器（小胰宝全站共用组件，2026-10-03 起为「无图版」）。
 
-规则：每篇稿件开稿前**随机抽一个**图标，整篇 8 条分隔线统一用它，中途不换；
-连续两篇不要撞同一个（--no-repeat 会记住上次用的）。
+分隔线 = 4 段渐变横线 + 中间**文字图标（emoji）** + 4 段镜像横线。
+2026-10-03 起取消图片嵌入：微信外链图有防盗链 / 二次编码 / 临时 CDN 过期三类不确定性，
+emoji 是文字，粘贴必显示。旧图片方案（assets/icons/ 的 SVG/PNG）退役留档。
+
+规则：每篇稿件开稿前**随机抽一个**图标，整篇 6～10 条分隔线统一用它，中途不换；
+`--no-repeat` 默认避开上一篇用的。
 
 用法：
-    # 抽一个（默认随机），打印可直接粘贴的分隔线 HTML
-    python scripts/pick-divider-icon.py
-    python scripts/pick-divider-icon.py --seed 2026-10-03   # 指定日期稳定复现
-    python scripts/pick-divider-icon.py --icon tree         # 指定用某个
-    python scripts/pick-divider-icon.py --list              # 看图标池
-    python scripts/pick-divider-icon.py --tone purple       # 紫系配色
-    # 把已有稿件的分隔线图标换掉（整篇统一替换）
-    python scripts/pick-divider-icon.py --apply out/xxx.html
-    python scripts/pick-divider-icon.py --apply out/xxx.html --seed 2026-10-03
-    python scripts/pick-divider-icon.py --apply out/xxx.html --icon leaf
+    python scripts/pick-divider-icon.py                       # 真随机抽一枚
+    python scripts/pick-divider-icon.py --seed 2026-10-03     # 同 seed 必得同一枚（可复盘）
+    python scripts/pick-divider-icon.py --icon clover4        # 指定用某个
+    python scripts/pick-divider-icon.py --list                # 看图标池
+    python scripts/pick-divider-icon.py --tone purple         # 分隔线配色（紫系稿）
+    python scripts/pick-divider-icon.py --apply out/xxx.html  # 整篇统一换（兼容旧图片稿）
 """
 import argparse
 import json
@@ -25,19 +25,17 @@ import sys
 
 SKILL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STATE = os.path.join(SKILL, ".last_divider_icon.json")
-BASE = "https://picgo-1302991947.cos.ap-guangzhou.myqcloud.com/images"
 
-# 图标池：加新图标时在这里追加一行（SVG 放进 assets/icons/、渲染、上传后即可用）
+# 图标池：纯 emoji，加新图标 = 追加一行即可（无需渲图 / 传图床）
 POOL = [
-    # id,       中文名,      对应 emoji,  COS 文件名,                          气质/适用
-    ("sprout",  "萌芽",       "🌱", "xyb-divider-sprout-20261003.png",     "通用首选，双叶+顶芽，最稳"),
-    ("leaf",    "单片叶",     "🌿", "xyb-divider-leaf-20261003.png",       "柔和，适合用药/科普长文"),
-    ("clover3", "三叶草",     "☘️", "xyb-divider-clover3-20261003.png",    "完整期/希望主题，绿色系最搭"),
-    ("clover4", "四叶草",     "🍀", "xyb-divider-clover4-20261003.png",    "幸运、转机类主题"),
-    ("seedling","圆胖幼苗",   "🍃", "xyb-divider-seedling-20261003.png",   "圆润亲和，适合病友向"),
-    ("tree",    "小树苗",     "🌲", "xyb-divider-tree-20261003.png",       "深绿沉稳，适合治疗阶段/长期"),
-    ("grass",   "小草",       "🍀", "xyb-divider-grass-20261003.png",      "轻盈、章节多时用"),
-    ("clover-photo", "四叶草图", "🍀", "44740431290712064.png",           "实拍四叶草（用户 2026-10-03 选定，1024 方图自动裁圆）"),
+    # id,        中文名,     emoji,  气质/适用
+    ("sprout",   "萌芽",     "🌱",  "通用首选，双叶+顶芽，最稳"),
+    ("leaf",     "单片叶",   "🌿",  "柔和，适合用药/科普长文"),
+    ("clover3",  "三叶草",   "☘️",  "完整期/希望主题，绿色系最搭"),
+    ("clover4",  "四叶草",   "🍀",  "幸运、转机类主题（2026-10-03 用户选定）"),
+    ("seedling", "圆胖幼苗", "🍃",  "圆润亲和，适合病友向"),
+    ("tree",     "小树苗",   "🌲",  "深绿沉稳，适合治疗阶段/长期"),
+    ("grass",    "小草",     "🌾",  "轻盈、章节多时用"),
 ]
 
 TONES = {
@@ -46,27 +44,35 @@ TONES = {
     "warm":   ("#F7EFE6", "#EEDCC8", "#E0C3A4", "#C99A6B"),
 }
 
-IMG_STYLE = ("flex:0 0 auto;width:36px;height:36px;border-radius:50%;"
-             "object-fit:cover;margin:0 10px;display:block;")
 
-
-def url_of(icon_id):
+def emoji_of(icon_id):
     for i in POOL:
         if i[0] == icon_id:
-            return "%s/%s" % (BASE, i[3])
+            return i[2]
     sys.exit("图标池里没有 %s，看 --list" % icon_id)
 
 
 def divider_html(icon_id, tone="green"):
+    """打印用：横线 1px 细线版（老打印格式）；正文实际用 4px 圆角短线，见 rebuild_section。"""
     c1, c2, c3, c4 = TONES[tone]
-    url = url_of(icon_id)
-    span = lambda c: '<span style="flex:1;height:1px;background:%s;"></span>' % c
-    # 左右镜像：由外到内 c1→c2→c3→c4，中间夹 36×36 圆底图标
-    inner = span(c1) + span(c2) + span(c3) + span(c4)
-    img = ('<img src="%s" alt="小胰宝" style="%s">' % (url, IMG_STYLE)
-           ).replace('style="flex', 'style="flex')
+    span = lambda c: '<span style="flex:1;height:4px;border-radius:4px;background:%s;"></span>' % c
+    icon = ('<span style="flex:0 0 auto;font-size:22px;line-height:1;'
+            'margin:0 10px;">%s</span>' % emoji_of(icon_id))
     return ('<section style="display:flex;align-items:center;margin:0 20px 20px">'
-            + inner + img + span(c4) + span(c3) + span(c2) + span(c1)
+            + span(c1) + span(c2) + span(c3) + span(c4) + icon
+            + span(c4) + span(c3) + span(c2) + span(c1) + '</section>')
+
+
+def rebuild_section(icon_id, tone):
+    """标准分隔线：4 段渐变短线 + emoji 图标 + 4 段镜像（横线由外到内四色）。"""
+    c1, c2, c3, c4 = TONES[tone]
+    s = lambda w, c: '<span style="flex:%s;height:4px;border-radius:4px;background:%s;"></span>' % (w, c)
+    icon = ('<span style="flex:0 0 auto;font-size:22px;line-height:1;'
+            'margin:0 10px;">%s</span>' % emoji_of(icon_id))
+    return ('<section style="display:flex;align-items:center;margin:0 20px 20px">'
+            + s("1", c1) + s("0 0 9px", c2) + s("0 0 9px", c3) + s("0 0 9px", c4)
+            + icon
+            + s("0 0 9px", c4) + s("0 0 9px", c3) + s("0 0 9px", c2) + s("1", c1)
             + '</section>')
 
 
@@ -79,6 +85,10 @@ def pick(args):
         rnd = random.Random(seed)          # 同日期多篇稿件抽到同一枚，便于复盘
     else:
         rnd = random.Random()
+    # seed 模式必须可复现：同 seed 必得同一枚，不受上一篇记录影响；
+    # --no-repeat 只作用于真随机抽取
+    if seed:
+        return rnd.choice(ids)
     last = None
     if os.path.exists(STATE) and args.no_repeat:
         last = json.load(open(STATE, encoding="utf-8")).get("last")
@@ -90,37 +100,34 @@ def apply_icon(path, icon_id, tone):
     if not os.path.exists(path):
         sys.exit("文件不存在：%s" % path)
     html = open(path, encoding="utf-8").read()
-    # 只替换分隔线那一种 img：<img ..._width:36px;height:36px...> 或 src 含历史图标名
+    # 分隔线 section：标准样式签名（兼容编辑器塞了 data-* 属性的变体）
     pattern = re.compile(
-        r'<img[^>]*?(?:width:36px;height:36px|xyb-divider-|xyb-clover-icon|xyb-plant-icon)[^>]*>',
-        re.I | re.S)
-    found = pattern.findall(html)
-    if not found:
-        sys.exit("没找到分隔线 img（既不是 36×36 也不是 xyb-divider / clover / plant 图标），跳过")
-    new_img = '<img src="%s" alt="小胰宝" style="%s">' % (url_of(icon_id), IMG_STYLE)
-    html, n = pattern.subn(lambda m: new_img, html)
+        r'<section style="display:flex;align-items:center;margin:0 20px 20px;"[^>]*>[\s\S]*?</section>')
+    if not pattern.search(html):
+        sys.exit("没找到分隔线 section（样式签名 display:flex;align-items:center;margin:0 20px 20px），跳过")
+    html, n = pattern.subn(lambda m: rebuild_section(icon_id, tone), html)
     open(path, "w", encoding="utf-8").write(html)
     json.dump({"last": icon_id}, open(STATE, "w", encoding="utf-8"))
-    print("已替换 %s 中 %d 处分隔线图标 -> %s" % (path, n, icon_id))
+    print("已重建 %s 中 %d 条分隔线 -> %s（%s）" % (path, n, icon_id, emoji_of(icon_id)))
     return n
 
 
 def main():
-    ap = argparse.ArgumentParser(description="分隔线图标随机抽取")
+    ap = argparse.ArgumentParser(description="分隔线图标随机抽取（无图版，emoji）")
     ap.add_argument("--list", action="store_true", help="列出图标池")
     ap.add_argument("--icon", help="指定图标 id")
     ap.add_argument("--tone", default="green", choices=list(TONES), help="分隔线配色")
     ap.add_argument("--seed", help="用固定字符串抽取（同 seed 必得同一枚）")
     ap.add_argument("--no-repeat", action="store_true", default=True,
                     help="自动避开上一篇用的图标（默认开）")
-    ap.add_argument("--apply", metavar="HTML", help="把该文件的分隔线图标统一换成新抽到的")
+    ap.add_argument("--apply", metavar="HTML", help="把该文件的分隔线整条重建为新抽到的图标")
     args = ap.parse_args()
 
     if args.list:
-        print("  %-9s %-9s %-4s %s" % ("id", "中文名", "emoji", "说明"))
+        print("  %-11s %-9s %-4s %s" % ("id", "中文名", "emoji", "说明"))
         for i in POOL:
-            print("  %-9s %-9s %-4s %s" % (i[0], i[1], i[2], i[4]))
-        print("\n  COS 基址：%s" % BASE)
+            print("  %-11s %-9s %-4s %s" % (i[0], i[1], i[2], i[3]))
+        print("\n  无图版：中间图标是 emoji 文字，不嵌 <img>（规避微信外链图三类显示问题）")
         print("  --tone: %s" % "/".join(TONES))
         return
 
@@ -131,7 +138,6 @@ def main():
     json.dump({"last": icon_id}, open(STATE, "w", encoding="utf-8"))
     meta = next(i for i in POOL if i[0] == icon_id)
     print("# 抽中：%s（%s %s）— %s" % (icon_id, meta[1], meta[2], meta[3]))
-    print("# COS：%s/%s" % (BASE, meta[3]))
     print("# tone：%s" % args.tone)
     print()
     print(divider_html(icon_id, args.tone))

@@ -28,7 +28,7 @@ inclusion: manual
    > 手写 / 重排时极易顺手改成中文引号，验证器第 4 项就会报「缺 N 段」——**报错文本被截断到 60 字符，肉眼看不出差别**。
    > 排查方法：把母版段与文章段的 `re.sub(r"\s+","",...)` 结果逐字符比对，找第一个不同字符（本次差在第 146 字符）。
    > **不要在 foot 里改标点，照抄母版**。想加说明文字就另起一个 `<p>`，别塞进母版已有的段里（塞了同样会报缺段）。
-9. **分隔线图标：每篇开稿前随机抽一枚，整篇统一用到底**：正文一级章节之间用「四段横线 + 居中植物图标」组件（**组件 9**，不是裸 emoji）。抽法：
+9. **分隔线图标：每篇开稿前随机抽一枚，整篇统一用到底**：正文一级章节之间用「四段横线 + 居中植物 emoji」组件（**组件 9**，无图版；不是裸 emoji 一行）。抽法：
    `python scripts/pick-divider-icon.py --seed <YYYY-MM-DD> --tone <green|purple|warm>`，
    脚本打印可直接粘贴的分隔线 HTML 与抽中的图标 id；**同 seed 必得同一枚**（便于复盘、便于整篇复现），
    不传 `--seed` 即真随机，`--no-repeat` 默认开启会避开上一篇用过的那枚。
@@ -873,58 +873,50 @@ swift scripts/verify-qrcode.swift "https://图片地址"      # 也可直接给 
 ### 8. 列表式正文
 圆点列表。用于要点罗列。
 
-### 9. 分隔线（全站共用组件：四段横线 + 居中植物图标）
+### 9. 分隔线（全站共用组件：四段横线 + 居中植物 emoji，无图版）
 
 正文**一级章节之间**插一条（注释锚点前，如 `<!-- ===== 一、… -->`）；footer 固定区不插。
-**开稿第一步**：`python scripts/pick-divider-icon.py --seed <日期> --tone <配色>` 抽一枚图标，
-脚本直接吐出下面这段 HTML（左右横线**必须镜像**）。
+**开稿第一步**：`python scripts/pick-divider-icon.py --seed <日期> --tone <配色>` 随机抽一枚植物 emoji，
+脚本直接吐出下面这段 HTML（左右横线**必须镜像**）。中间图标是 **emoji 文字、不嵌图片**——
+微信外链图有防盗链、URL 二次编码、临时 CDN 过期三类不确定性，emoji 粘贴必显示、零外部依赖。
+旧图片方案（`assets/icons/` SVG/PNG + COS 地址）退役留档，不再引用。
 
-#### 结构（只含金/白名单标签，全 inline style，无 class、无 `<style>`）
+#### 结构（只含白名单标签，全 inline style，无 class、无 `<style>`、无 `<img>`）
 ```html
-<section style="display:flex;align-items:center;margin:0 20px 20px">
-  <span style="flex:1;height:1px;background:#E4F2EA;"></span><span style="flex:1;height:1px;background:#D3EBDE;"></span><span style="flex:1;height:1px;background:#A8D9BF;"></span><span style="flex:1;height:1px;background:#7FBF9F;"></span>
-  <img src="{图标 COS 地址}" alt="小胰宝" style="flex:0 0 auto;width:36px;height:36px;border-radius:50%;object-fit:cover;margin:0 10px;display:block;">
-  <span style="flex:1;height:1px;background:#7FBF9F;"></span><span style="flex:1;height:1px;background:#A8D9BF;"></span><span style="flex:1;height:1px;background:#D3EBDE;"></span><span style="flex:1;height:1px;background:#E4F2EA;"></span>
-</section>
+<section style="display:flex;align-items:center;margin:0 20px 20px"><span style="flex:1;height:4px;border-radius:4px;background:#E4F2EA;"></span><span style="flex:1;height:4px;border-radius:4px;background:#D3EBDE;"></span><span style="flex:1;height:4px;border-radius:4px;background:#A8D9BF;"></span><span style="flex:1;height:4px;border-radius:4px;background:#7FBF9F;"></span><span style="flex:0 0 auto;font-size:22px;line-height:1;margin:0 10px;">🍀</span><span style="flex:1;height:4px;border-radius:4px;background:#7FBF9F;"></span><span style="flex:1;height:4px;border-radius:4px;background:#A8D9BF;"></span><span style="flex:1;height:4px;border-radius:4px;background:#D3EBDE;"></span><span style="flex:1;height:4px;border-radius:4px;background:#E4F2EA;"></span></section>
 ```
-- 横线由外到内四色 `#E4F2EA → #D3EBDE → #A8D9BF → #7FBF9F`，**左右同序镜像**（换行只是为了代码好看，实际是一整段）。
-- 中间图标固定 **36×36、圆底（`border-radius:50%`）**，左 `margin:0 10px` 右不写（靠 `justify-content` 默认排布），`alt="小胰宝"`。
+- 横线由外到内四色 `#E4F2EA → #D3EBDE → #A8D9BF → #7FBF9F`，**左右同序镜像**，4px 圆角短线。
+- 中间 emoji 固定 `font-size:22px;line-height:1;margin:0 10px`。
 - 外层 `margin:0 20px 20px`：左右各留 20px 白边（和正文卡片对齐），下留 20px。
-- **不要**用裸 emoji（`<p style="text-align:center">🌿</p>`）替代——那是老稿子才有的写法，视觉分量不够，四横线的克制感会丢。
+- **不要**用裸 emoji（`<p style="text-align:center">🌿</p>`）替代——视觉分量不够，四横线的克制感会丢。
 
-#### 图标池（8 枚，全部植物类；整篇只用一枚）
-| id | 中文名 | emoji | COS 地址 | 气质 / 什么时候用 |
-|---|---|---|---|---|
-| `sprout` | 萌芽 | 🌱 | `.../images/xyb-divider-sprout-20261003.png` | 通用首选，双叶＋顶芽，最稳 |
-| `leaf` | 单片叶 | 🌿 | `.../images/xyb-divider-leaf-20261003.png` | 柔和，用药 / 科普长文 |
-| `clover3` | 三叶草 | ☘️ | `.../images/xyb-divider-clover3-20261003.png` | 完整期 / 希望主题，绿色系最搭 |
-| `clover4` | 四叶草 | 🍀 | `.../images/xyb-divider-clover4-20261003.png` | 幸运、转机类主题 |
-| `seedling` | 圆胖幼苗 | 🍃 | `.../images/xyb-divider-seedling-20261003.png` | 圆润亲和，病友向 |
-| `tree` | 小树苗 | 🌲 | `.../images/xyb-divider-tree-20261003.png` | 深绿沉稳，治疗阶段 / 长期管理 |
-| `grass` | 小草 | 🍀 | `.../images/xyb-divider-grass-20261003.png` | 轻盈，章节特别多时用 |
-| `clover-photo` | 四叶草图 | 🍀 | `.../images/44740431290712064.png` | 实拍四叶草（用户 2026-10-03 选定）；1024 方图，36×36 圆底自动裁圆 |
-> 完整地址前缀：`https://picgo-1302991947.cos.ap-guangzhou.myqcloud.com/images/`
-> **池子可加不可限**：新增图标两条路——① 自绘：往 `assets/icons/<id>.svg` 丢一个 96×96 viewBox 的 SVG →
-> `python scripts/render-divider-icons.py` 出 384 透明底 PNG → 传图床；② 现成图：稳定的自有图床 URL 直接入池（如 `clover-photo`）。
-> 任一条路最后都要在 `scripts/pick-divider-icon.py` 的 `POOL` 里加一行（id/中文名/emoji/文件名/说明）。
-> 别去外挂百度 / 千图的现成素材图：有版权，且微信抓取外链图可能被拦；135/newrank 编辑器上传的图（`imgedit.newrank.cn`）
-> 是临时 CDN **不能直接引用**，必须转存自有图床后用新地址。
+#### 图标池（7 枚，全部植物类 emoji；整篇只用一枚）
+| id | 中文名 | emoji | 气质 / 什么时候用 |
+|---|---|---|---|
+| `sprout` | 萌芽 | 🌱 | 通用首选，双叶＋顶芽，最稳 |
+| `leaf` | 单片叶 | 🌿 | 柔和，用药 / 科普长文 |
+| `clover3` | 三叶草 | ☘️ | 完整期 / 希望主题，绿色系最搭 |
+| `clover4` | 四叶草 | 🍀 | 幸运、转机类主题 |
+| `seedling` | 圆胖幼苗 | 🍃 | 圆润亲和，病友向 |
+| `tree` | 小树苗 | 🌲 | 深绿沉稳，治疗阶段 / 长期管理 |
+| `grass` | 小草 | 🌾 | 轻盈，章节特别多时用 |
+> 池子可加不可限：`scripts/pick-divider-icon.py` 的 `POOL` 追加一行 `(id, 中文名, emoji, 气质说明)` 即可，
+> 不需要 SVG、渲图、传图床。中间那枚只能是植物类，机器人吉祥物 `xyb-head-logo` 是头像、不得充当。
+> 完整池说明见 `assets/icons/divider-icon-pool.md`。
 
 #### 随机规则（每条都是硬约束）
 1. **一篇一封**：同一篇稿子里 N 条分隔线（通常 6～10 条）全部用抽中的那枚，一个字都不换。
 2. **开稿先抽**：抽的动作在写正文之前完成，不是写完回头补。
-3. **换图标走脚本**：`python scripts/pick-divider-icon.py --apply 稿件.html`，整篇 8 条一次换掉
-   （脚本只认分隔线那一种 `img`：style 带 `width:36px;height:36px` 或 src 含 `xyb-divider-` / `xyb-clover-icon` / `xyb-plant-icon`，不会误伤正文图与 foot 尾图）。
-4. **连续两篇不撞车**：`--no-repeat` 默认开，脚本记住上次那枚（技能根目录 `.last_divider_icon.json`）。
-5. **配色跟着走**：`--tone green`（默认，浅绿四色）／`purple`（紫系稿：#EFE9F7→#DED4EE→#C6B5E0→#A48FCC）／`warm`（暖色稿：#F7EFE6→#EEDCC8→#E0C3A4→#C99A6B）。
-6. **老稿里的 emoji 分隔线要换**：历史稿中残留的 `<p style="text-align:center;...">🌿</p>` 按上面结构重做，别混用两种分隔线。
-7. **编辑器回写的稿子，分隔线要整条标准化重建**（2026-10-03 实证，图标「漂移」的三个根源）：
-   ① 编辑器在 flex 分隔线里塞 `&nbsp;` 文本——flex 容器里的文本节点会变成匿名 flex 项，把图标挤偏；
-   ② 编辑器可能删掉 1 个渐变 span（8 span 变 7），图标怎么摆都不居中；
-   ③ 图标 src 被换成 `imgedit.newrank.cn` 临时 CDN。
-   修法：**别逐 img 打补丁**，用正则把每条分隔线 section 整体重建为「4 span 镜像 + 图标 + 4 span 镜像」标准结构
-   （span 样式硬编码：`flex:1`/`flex:0 0 9px` + 四色，图标 `width:36px;height:36px;border-radius:50%;object-fit:cover;margin:0 10px`），
-   顺带清 `data-*` 属性、`&nbsp;`、`&amp;`。span 数不是 8 的也一并重建成 8，别修修补补。
+3. **seed 可复现**：`--seed <日期>` 同 seed 必得同一枚（不受上一篇记录影响，便于复盘）；
+   不传 seed 为真随机，`--no-repeat` 默认开、避开上一篇用过的那枚（记录在 `.last_divider_icon.json`）。
+4. **换图标走脚本**：`python scripts/pick-divider-icon.py --apply 稿件.html`，整篇分隔线一次重建
+   （脚本按样式签名认分隔线 section，兼容旧图片稿与编辑器塞了 `data-*` 的变体，不误伤正文图与 foot）。
+5. **配色跟着走**：`--tone green`（默认）／`purple`（#EFE9F7→#DED4EE→#C6B5E0→#A48FCC）／
+   `warm`（#F7EFE6→#EEDCC8→#E0C3A4→#C99A6B）。
+6. **老稿里的裸 emoji / 图片分隔线要换**：按上面结构整条重建，别混用两种分隔线。
+7. **编辑器回写的稿子，分隔线要整条标准化重建**：编辑器会在 flex 分隔线里塞 `&nbsp;` 文本、
+   删渐变 span、换图标 src 为临时 CDN——别逐处打补丁，用 `--apply` 按签名整条重建，
+   顺带清 `data-*`、`&nbsp;`、`&amp;`。
 
 ### 10. 底部固定区域（foot，勿修改结构与文案）
 - 关于小胰宝介绍（文案逐字一致，禁改写）
