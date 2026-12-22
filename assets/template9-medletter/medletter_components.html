@@ -1,0 +1,125 @@
+<!-- template9-medletter 场景拟物组件集（提炼自 yangliu4525-cy/MedLetter，MIT，按本仓规则重写）
+     用法：取需要的卡片，替换 {{占位}} 与主色；全 inline style + section，无 class 与 style 标签。
+     logo 用 https://picgo-1302991947.cos.ap-guangzhou.myqcloud.com/images/xyb.png -->
+
+<!-- ===== 场景分隔线变体（卡内分段用，不替代章节分隔线组件9；一篇只用一种） ===== -->
+<!-- 撕票线（登机牌） -->
+<section style="display:flex;align-items:center;margin:14px 0;"><span style="flex:1;border-top:2px dashed #b9cfe2;"></span><span style="margin:0 8px;font-size:12px;color:#8fa3b5;">✂</span><span style="flex:1;border-top:2px dashed #b9cfe2;"></span></section>
+<!-- 报告双线（化验单） -->
+<section style="margin:14px 0;"><section style="border-top:2px solid #34618e;"></section><section style="border-top:1px solid #34618e;margin-top:3px;"></section></section>
+<!-- 处方虚线（处方笺） -->
+<section style="border-top:1px dashed #c9c0a3;margin:14px 0;"></section>
+<!-- 榜单细线（热搜） -->
+<section style="display:flex;align-items:center;margin:14px 0;"><span style="flex:1;height:1px;background:#f0d9d4;"></span><span style="width:6px;height:6px;border-radius:50%;background:#ff4d3a;margin:0 8px;"></span><span style="flex:1;height:1px;background:#f0d9d4;"></span></section>
+
+<!-- ===== 化验单卡：报告单表格行（复制行改数值，示例须标注） ===== -->
+<section style="margin:0 20px 25px;background:#fff;border-radius:12px;box-shadow:0 4px 16px rgba(36,71,107,0.1);overflow:hidden;">
+  <section style="border-bottom:2px solid #24476b;padding:14px 18px 10px;">
+    <p style="margin:0;font-size:16px;font-weight:700;color:#24476b;letter-spacing:3px;">检 验 报 告 单</p>
+    <p style="margin:4px 0 0;font-size:11px;color:#8fa3b5;">科普拟物 · 非医疗文书 · 数值为示例</p>
+  </section>
+  <section style="display:flex;background:#f0f5f9;padding:8px 18px;border-bottom:1px solid #d8e2ea;">
+    <p style="flex:1;margin:0;font-size:11px;font-weight:700;color:#5c7185;">项目</p>
+    <p style="flex:0 0 76px;margin:0;font-size:11px;font-weight:700;color:#5c7185;text-align:center;">结果</p>
+    <p style="flex:0 0 28px;margin:0;font-size:11px;font-weight:700;color:#5c7185;text-align:center;">提示</p>
+    <p style="flex:0 0 90px;margin:0;font-size:11px;font-weight:700;color:#5c7185;text-align:right;">参考区间</p>
+  </section>
+  <section style="display:flex;align-items:center;padding:9px 18px;border-bottom:1px solid #e8eff5;">
+    <p style="flex:1;margin:0;font-size:13px;color:#2c3e50;">{{指标名称（缩写）}}</p>
+    <p style="flex:0 0 76px;margin:0;font-size:13px;font-weight:700;color:#c0392b;text-align:center;">{{数值}}</p>
+    <p style="flex:0 0 28px;margin:0;font-size:13px;color:#c0392b;font-weight:700;text-align:center;">↑</p>
+    <p style="flex:0 0 90px;margin:0;font-size:11px;color:#8fa3b5;text-align:right;">{{参考区间}}</p>
+  </section>
+  <section style="padding:10px 18px;background:#fffdf5;">
+    <p style="margin:0;font-size:11px;color:#8a6d1f;line-height:1.6;">箭头仅提示偏离参考区间，不代表疾病结论，请以检验科报告和医生解读为准。</p>
+  </section>
+</section>
+
+<!-- ===== 处方笺卡：Rp 清单 + Sig 用法 ===== -->
+<section style="margin:0 20px 25px;background:#fdfaf0;border-radius:6px;border:1px solid #e5dfc9;box-shadow:0 8px 24px rgba(53,80,107,0.12);overflow:hidden;">
+  <section style="padding:16px 20px 10px;border-bottom:2px solid #35506b;display:flex;align-items:center;">
+    <p style="margin:0;font-size:32px;font-weight:700;color:#35506b;font-family:Georgia,serif;line-height:1;">℞</p>
+    <section style="margin-left:12px;flex:1;">
+      <p style="margin:0;font-size:15px;font-weight:700;color:#2c3a4a;letter-spacing:3px;">小胰宝科普处方笺</p>
+      <p style="margin:2px 0 0;font-size:10px;color:#8a94a0;">科普拟物 · 非医疗文书 · FOR EDUCATION ONLY</p>
+    </section>
+  </section>
+  <section style="padding:14px 20px 16px;">
+    <p style="margin:0 0 10px;font-size:14px;font-weight:700;color:#35506b;font-family:Georgia,serif;">Rp:</p>
+    <section style="display:flex;align-items:baseline;margin-bottom:10px;">
+      <p style="flex:1;margin:0;font-size:13px;color:#2c3a4a;">① {{药物/事项名称}} <span style="color:#8a94a0;">{{规格}}</span></p>
+      <p style="flex:0 0 110px;margin:0;font-size:12px;color:#b05a2a;text-align:right;">{{频次 · 剂量}}</p>
+    </section>
+    <p style="margin:12px 0 8px;font-size:14px;font-weight:700;color:#35506b;font-family:Georgia,serif;">Sig:</p>
+    <p style="margin:0;font-size:12px;color:#5c6b7a;line-height:1.9;">{{用法与注意事项；出现异常情况请及时联系医师。}}</p>
+  </section>
+</section>
+
+<!-- ===== 登机牌卡：临床试验字段 ===== -->
+<section style="margin:0 20px 25px;background:#fff;border-radius:14px;box-shadow:0 8px 24px rgba(27,79,138,0.14);overflow:hidden;">
+  <section style="background:linear-gradient(90deg,#1b4f8a,#3f7cbf);padding:10px 18px;display:flex;align-items:center;">
+    <p style="margin:0;font-size:15px;font-weight:700;color:#fff;letter-spacing:2px;">✈ 小胰宝试验航班</p>
+    <p style="margin:0 0 0 auto;font-size:10px;color:rgba(255,255,255,0.85);letter-spacing:1px;">科普拟物 · 非招募承诺</p>
+  </section>
+  <section style="padding:16px 18px 6px;">
+    <section style="display:flex;margin-bottom:14px;">
+      <section style="flex:1;"><p style="margin:0;font-size:10px;color:#8fa3b5;letter-spacing:1px;">试验编号 FLIGHT</p><p style="margin:2px 0 0;font-size:15px;font-weight:700;color:#1b4f8a;">{{NCT/登记号}}</p></section>
+      <section style="flex:1;"><p style="margin:0;font-size:10px;color:#8fa3b5;letter-spacing:1px;">研究中心 GATE</p><p style="margin:2px 0 0;font-size:15px;font-weight:700;color:#1b4f8a;">{{中心}}</p></section>
+      <section style="flex:1;text-align:right;"><p style="margin:0;font-size:10px;color:#8fa3b5;letter-spacing:1px;">分组 CLASS</p><p style="margin:2px 0 0;font-size:15px;font-weight:700;color:#b87718;">{{随机/单臂}}</p></section>
+    </section>
+    <section style="display:flex;align-items:center;">
+      <section style="flex:1;"><p style="margin:0;font-size:18px;font-weight:800;color:#2c3e50;">{{当前处境}}</p><p style="margin:2px 0 0;font-size:10px;color:#8fa3b5;">FROM</p></section>
+      <p style="flex:0 0 auto;margin:0;padding:0 12px;font-size:16px;color:#3f7cbf;">✈ ————</p>
+      <section style="flex:1;text-align:right;"><p style="margin:0;font-size:18px;font-weight:800;color:#2c3e50;">{{更多选择}}</p><p style="margin:2px 0 0;font-size:10px;color:#8fa3b5;">TO</p></section>
+    </section>
+  </section>
+  <section style="display:flex;align-items:center;margin:10px 18px;"><span style="flex:1;border-top:2px dashed #b9cfe2;"></span><span style="margin:0 8px;font-size:12px;color:#8fa3b5;">✂</span><span style="flex:1;border-top:2px dashed #b9cfe2;"></span></section>
+  <section style="padding:0 18px 16px;">
+    <p style="margin:0;font-size:12px;color:#5c7185;line-height:1.9;">入组条件与权益以研究方案和知情同意书为准；是否适合参加，请与主治医生讨论。</p>
+  </section>
+</section>
+
+<!-- ===== 热搜辟谣卡：榜单行 + 逐条结论 ===== -->
+<section style="margin:0 20px 25px;background:#fff;border-radius:16px;box-shadow:0 4px 16px rgba(51,58,69,0.08);overflow:hidden;">
+  <section style="padding:14px 18px;border-bottom:1px solid #f0f2f5;">
+    <p style="margin:0;font-size:16px;font-weight:700;color:#333a45;letter-spacing:1px;">🔥 小胰宝辟谣榜</p>
+    <p style="margin:4px 0 0;font-size:11px;color:#8a939f;">按流传度排序 · 每条附证据与出处</p>
+  </section>
+  <section style="display:flex;align-items:center;padding:12px 18px;border-bottom:1px solid #f5f7f9;">
+    <p style="flex:0 0 26px;margin:0;font-size:16px;font-weight:800;color:#ff4d3a;">1</p>
+    <p style="flex:1;margin:0 0 0 10px;font-size:14px;font-weight:600;color:#333a45;">{{传言一句话概括}}</p>
+    <span style="display:inline-block;background:#ff4d3a;color:#fff;font-size:10px;padding:1px 6px;border-radius:3px;">沸</span>
+  </section>
+  <section style="padding:14px 18px;">
+    <p style="margin:0 0 6px;font-size:13px;color:#333a45;"><strong style="color:#c22f1e;">结论：</strong>{{一句话结论}}</p>
+    <p style="margin:0;font-size:12px;color:#5c7185;line-height:1.9;">证据：{{指南/研究出处，附引用编号}}。排名只表示流传度，不表示危害程度排序。</p>
+  </section>
+</section>
+
+<!-- ===== 一周药盒卡：七格周历 ===== -->
+<section style="margin:0 20px 25px;background:#fff;border-radius:14px;box-shadow:0 4px 16px rgba(30,122,110,0.1);padding:16px 18px;">
+  <p style="margin:0 0 12px;font-size:15px;font-weight:700;color:#1e7a6e;">💊 一周药盒 · {{药物名称}}</p>
+  <section style="display:flex;">
+    <section style="flex:1;text-align:center;background:#eef7f4;border-radius:8px;padding:8px 0;margin-right:6px;"><p style="margin:0;font-size:11px;color:#5c7a72;">一</p><p style="margin:4px 0 0;font-size:13px;font-weight:700;color:#1e7a6e;">{{剂量}}</p></section>
+    <section style="flex:1;text-align:center;background:#eef7f4;border-radius:8px;padding:8px 0;margin-right:6px;"><p style="margin:0;font-size:11px;color:#5c7a72;">二</p><p style="margin:4px 0 0;font-size:13px;font-weight:700;color:#1e7a6e;">{{剂量}}</p></section>
+    <section style="flex:1;text-align:center;background:#eef7f4;border-radius:8px;padding:8px 0;margin-right:6px;"><p style="margin:0;font-size:11px;color:#5c7a72;">三</p><p style="margin:4px 0 0;font-size:13px;font-weight:700;color:#1e7a6e;">{{剂量}}</p></section>
+    <section style="flex:1;text-align:center;background:#eef7f4;border-radius:8px;padding:8px 0;margin-right:6px;"><p style="margin:0;font-size:11px;color:#5c7a72;">四</p><p style="margin:4px 0 0;font-size:13px;font-weight:700;color:#1e7a6e;">{{剂量}}</p></section>
+    <section style="flex:1;text-align:center;background:#eef7f4;border-radius:8px;padding:8px 0;margin-right:6px;"><p style="margin:0;font-size:11px;color:#5c7a72;">五</p><p style="margin:4px 0 0;font-size:13px;font-weight:700;color:#1e7a6e;">{{剂量}}</p></section>
+    <section style="flex:1;text-align:center;background:#fdf3e7;border-radius:8px;padding:8px 0;margin-right:6px;"><p style="margin:0;font-size:11px;color:#8a6d4a;">六</p><p style="margin:4px 0 0;font-size:13px;font-weight:700;color:#b87718;">{{剂量}}</p></section>
+    <section style="flex:1;text-align:center;background:#fdf3e7;border-radius:8px;padding:8px 0;"><p style="margin:0;font-size:11px;color:#8a6d4a;">日</p><p style="margin:4px 0 0;font-size:13px;font-weight:700;color:#b87718;">{{剂量}}</p></section>
+  </section>
+  <p style="margin:12px 0 0;font-size:12px;color:#5c7185;line-height:1.9;">漏服处理：{{按说明书/医嘱填写，不自行加倍}}。存放：{{温度/避光要求}}。</p>
+</section>
+
+<!-- ===== 治疗旅程卡：地铁站点时间线 ===== -->
+<section style="margin:0 20px 25px;background:#fff;border-radius:14px;box-shadow:0 4px 16px rgba(42,125,225,0.1);padding:16px 18px;">
+  <p style="margin:0 0 14px;font-size:15px;font-weight:700;color:#2a7de1;">🚇 治疗旅程 · {{主题}}</p>
+  <section style="display:flex;align-items:flex-start;">
+    <section style="flex:0 0 auto;text-align:center;"><span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:#2a7de1;border:3px solid #d6e9fb;"></span><p style="margin:6px 0 0;font-size:11px;font-weight:700;color:#2c3e50;">{{站点1}}</p><p style="margin:2px 0 0;font-size:10px;color:#8fa3b5;">{{时间}}</p></section>
+    <span style="flex:1;height:3px;background:#b9d6f2;margin-top:8px;"></span>
+    <section style="flex:0 0 auto;text-align:center;"><span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid #2a7de1;"></span><p style="margin:6px 0 0;font-size:11px;font-weight:700;color:#2c3e50;">{{站点2}}</p><p style="margin:2px 0 0;font-size:10px;color:#8fa3b5;">{{时间}}</p></section>
+    <span style="flex:1;height:3px;background:#dbe7f2;margin-top:8px;"></span>
+    <section style="flex:0 0 auto;text-align:center;"><span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid #b9cfe2;"></span><p style="margin:6px 0 0;font-size:11px;font-weight:700;color:#2c3e50;">{{站点3}}</p><p style="margin:2px 0 0;font-size:10px;color:#8fa3b5;">{{时间}}</p></section>
+  </section>
+  <p style="margin:14px 0 0;font-size:12px;color:#5c7185;line-height:1.9;">换乘提示：{{每站要带什么、问什么；时间以医生安排为准}}。</p>
+</section>

@@ -9,6 +9,13 @@
 - **融入 zine-sam-museum 配图风格轨（`skill.md` 配图生成节）**
   - 新增可选触发式 Zine 风配图：Morandi 电影海报（封面首选，主体居中兼顾 2.35:1 与 1:1）、实景拼贴（正文图）、影像蒸馏（概念图）；主体完整、中文题字程序叠字、晓强印仅限人文署名文、医学红线不变、个人非商用。
 
+- **合并 MedLetter 场景拟物模板经验（template9-medletter）**
+  - 评估社区魔改版 yangliu4525-cy/MedLetter（MIT）后提炼合并：新增 `assets/template9-medletter/`
+    （`medletter_spec.md` 12 场景路由表 + `medletter_components.html` 化验单/处方笺/登机牌/
+    热搜辟谣/一周药盒/治疗旅程六卡与纯 CSS 场景分隔线变体），skill.md 新增系列说明与路由。
+  - 不采纳：与 template1/2/3 重叠的莫兰迪配色整套、裸 emoji 章节分隔线（弱于组件 9）、
+    第三方临时 CDN logo（违反 logo 硬规则）。拟物卡带「科普拟物，非医疗文书」与示例标注。
+
 ## v2026.12.19
 
 ### 升级要点
