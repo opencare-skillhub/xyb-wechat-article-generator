@@ -6,6 +6,10 @@
 
 ### 升级要点
 
+- **补全「图片处理与微信图库上传路径」说明（`skill.md`）**
+  - 新增独立小节，串起全链路：`prepare-images.py` 预处理 → 为什么正文图必须经 `media/uploadimg` 换成微信图库 `mmbiz.qpic.cn`（封面走 `material/add_material` 取 `thumb_media_id`）→ `push-draft.py` 推草稿只在内存替换、归档/同步 HTML 需回写 mmbiz 地址 → `draft/get` 回读校验零外链/零本地路径，以及预览防盗链 `referrerpolicy`。
+  - 统一口径：COS / 外链 / 本地路径只是生成阶段的源地址或中间存储，最终地址一律为微信图库；同步修正 logo 硬规则、公共 COS 配置、占位符、输出要求、推草稿与配图各处的旧表述。
+
 - **新增浅绿色大纲主题版（`template10-outline`）与温馨质朴去 AI 腔写作经验**
   - 基于公众号范文《暖心过冬 静待春来——肿瘤患者过冬指南》沉淀 `assets/template10-outline/`（`outline_demo_green.html` 净化版 Demo、`outline_components.html` 组件库、`outline_spec.md` 规范）。
   - 核心版式：标志性「`0X / 主题` + 双行重点标题」大纲章节头（含原稿直排极简版与柔影卡片版两变体），搭配步骤卡、暖色要点卡、渐变金句卡、2×2 网格、3 列小卡、及时就医警示卡、结尾祝福卡，适配营养、照护、研究解读及多主题综合科普。

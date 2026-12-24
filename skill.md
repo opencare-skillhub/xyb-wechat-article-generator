@@ -22,7 +22,7 @@ inclusion: manual
    > ⚠️ **尾图 `<img>` 必须带 `referrerpolicy="no-referrer"`**：尾图用的是微信公众号 CDN（`mmbiz.qpic.cn`，镜像 `pic.newrank.cn`）地址，这类地址有防盗链——**带 Referer 请求会被替换成 140×140 的"未经允许不可引用"占位图**，表现为「尾图丢失 / 只剩一个小灰块」；不带 Referer 或 Referer 为 `mp.weixin.qq.com` 才返回 1080×608 原图。所以 `file://` 直开正常、http 方式预览就丢图。复制 foot 时必须保留该属性（实测：http 方式下 `naturalWidth` 由 140 恢复为 1080）。**换域名没用**，两个域名都有这个问题（newrank 镜像带 Referer 直接 403）。微信编辑器内粘贴上传不受该属性影响。
    >
    > ⚠️ **所有图片 URL 的路径里不能出现 `%`、括号、空格、中文等字符**：微信编辑器抓取外链图时会**二次编码**——路径里的 `%20` 被再编码成 `%2520`，图床立刻返回 404，表现就是「复制到公众号编辑器后图片不显示」（本地 `file://` 打开却完全正常，所以很容易误判成防盗链）。踩过的样本是 head 头像：`.../images/Pop%20Mart%20Character%20Front%20View%20(2).png`，路径里**同时有已编码的 `%20` 和未编码的括号**，是最典型的高危形态。
-   > **修法是换一个路径只含 `[A-Za-z0-9/._-]` 的地址**（用 PicGo 重新上传一次即可，PicGo 会按时间戳命名出干净文件名），**不是加属性、也不是换图床**——同一个图床换干净路径就好了。（实证：旧地址模拟二次编码 → 404 NoSuchKey；新地址 → 200，SHA256 与原图一致。）
+   > **修法是换一个路径只含 `[A-Za-z0-9/._-]` 的地址**（用 PicGo 重新上传一次即可，PicGo 会按时间戳命名出干净文件名），**不是加属性、也不是换图床**——同一个图床换干净路径就好了。（实证：旧地址模拟二次编码 → 404 NoSuchKey；新地址 → 200，SHA256 与原图一致。）这条只针对「手动复制进编辑器」时的二次编码 404；走 API 推草稿时图片会经微信图库换成 `mmbiz.qpic.cn`，最终地址要求见「图片处理与微信图库上传路径」。
 8. **"关于小胰宝"文案逐字一致**：该段介绍文字为固定话术，禁止改写、扩写或缩写，只允许在切换色系时替换其中的强调色 `<strong style="color:...">`。
    > ⚠️ **"逐字"包含标点**：母版里 `小胰宝以"AI+人文"方式` 用的是 **ASCII 直引号** `"`，不是中文弯引号 `""`。
    > 手写 / 重排时极易顺手改成中文引号，验证器第 4 项就会报「缺 N 段」——**报错文本被截断到 60 字符，肉眼看不出差别**。
@@ -82,7 +82,7 @@ font-size:14px;
 > 1. 所有模板的头部/正文 logo `<img src>` **必须写这个完整 https 绝对地址**；
 > 2. **禁止写本地相对路径**（如 `xyb.png`、`./xyb.png`、`images/xyb.png`、`assets/images/xyb.png`）——本地 `file://` 预览看着正常，粘进公众号就裂图；
 > 3. **禁止在 URL 路径里出现 `%`、括号、空格、中文**——微信编辑器会二次编码（`%20`→`%2520`）导致图床 404；
-> 4. 需要换图时，先把新图上传 COS，再把 `src` 换成新的绝对地址，不要引用本地文件。
+> 4. 需要换 logo 时，源地址仍用路径干净的 https 绝对地址（默认仍是上面的 COS logo），不要在交付稿里引用本地文件。COS 只是模板源地址；推入草稿箱后，头部 logo 也会被换成微信图库 `mmbiz.qpic.cn` 地址，见「图片处理与微信图库上传路径」。
 
 ## 代码块规范：mac Terminal（必须）
 
@@ -109,8 +109,10 @@ font-size:14px;
 
 ## 公共图片与 COS 素材配置
 
+> **定位**：COS 是**可选的中间存储 / 素材来源**，用来保存原图、给模板提供干净的源地址；**不是**公众号正文的最终图片地址。最终地址必须是微信图库 `mmbiz.qpic.cn`，完整链路见「图片处理与微信图库上传路径」。
+
 - **小胰宝默认公共 COS 基址**：`https://gzh-1302991947.cos.ap-guangzhou.myqcloud.com/`
-- 当需要把截图、本地配图转换为公众号可访问链接时，建议上传到该 COS 的清晰路径，例如：
+- 当需要把截图、本地配图转成可跨机器访问的**源地址**时，可以上传到该 COS 的清晰路径（推草稿时 `push-draft.py` 会再把它换成微信图库地址），例如：
   ```
   https://gzh-1302991947.cos.ap-guangzhou.myqcloud.com/{项目名}/{图片文件名}
   ```
@@ -391,7 +393,7 @@ font-size:14px;
 **模块规则：**
 - 遵守项目总规则：inline style + `<section>`，无 `<style>`/class；数据真实不得编造。
 - 强调只用下划线；**巨型数字强调档（`C_MAIN_TINT`）一篇只用 1-2 次**，全篇都强调等于没强调。
-- 图片 `<img src>` 必须是完整 https 绝对地址，禁止本地相对路径（详见「模板头部 logo 链接」小节的 4 条硬规则）；logo 用 `https://picgo-1302991947.cos.ap-guangzhou.myqcloud.com/images/xyb.png`。
+- 图片 `<img src>` 必须是完整 https 绝对地址，禁止本地相对路径（详见「模板头部 logo 链接」小节的 4 条硬规则）；logo 用 `https://picgo-1302991947.cos.ap-guangzhou.myqcloud.com/images/xyb.png`。这些是生成阶段的源地址，推草稿后最终须为微信图库 `mmbiz.qpic.cn`（见「图片处理与微信图库上传路径」）。
 - 配色映射按 `actionlist-spec.md` 第二节；新增第七色时复用同一套 8 token，勿在组件里硬编码新色值。
 
 > 路由补充：用户指定"行动清单""步骤指南""确诊后怎么办""照着做""清单体""流程科普""actionlist"时用 actionlist 系列；指定具体色加后缀（如"actionlist 紫色"）。未指定色时默认 actionlist 蓝色。与 bm 区分：bm ＝ 杂志快讯（深底 Hero、视觉冲击）；actionlist ＝ 行动清单（白底、步骤感、无卡片堆砌）；template3 ＝ 治愈系卡片错落。流程/清单类内容优先 actionlist。
@@ -871,7 +873,7 @@ swift scripts/verify-qrcode.swift "https://图片地址"      # 也可直接给 
 - **复用**：多于 2 组 QA 时，复制「Q/A 气泡 + 分隔线💬」整段追加；foot 文案与版式（除 `{{C_MAIN}}`/`{{C_ACCENT}}` 色值外）禁止改动。
 - **分隔符说明**：QA 胶囊里气泡之间的「💬」是对话式分隔符（表示又一轮问答），**属章节分隔自然风规则的例外**，不在正文分隔线 🌿🌱🌾🍃🌻🌳☀️ 约束范围内，保持 💬 即可。
 - **头像**：`{{DOCTOR_AVATAR}}` 替换为医生真人照片 URL；无照片时模板内置紫色人形 SVG 占位，发布前务必替换。
-- **图片类占位符一律填「完整 https 绝对地址」**：`{{DOCTOR_AVATAR}}`（医生头像）填 COS 上的头像绝对地址；template8 的 `__DIRECTOR_PHOTO__`（主任照片）、`__QR_URL__`（入群二维码）填真实图片的 https 地址；ruici 的 `__ASSET_BASE_URL__` 填 COS 基址（如 `https://picgo-1302991947.cos.ap-guangzhou.myqcloud.com`）。**任何图片占位符都不得填本地相对路径**，否则公众号内裂图。
+- **图片类占位符一律填「完整 https 绝对地址」**：`{{DOCTOR_AVATAR}}`（医生头像）填 COS 上的头像绝对地址；template8 的 `__DIRECTOR_PHOTO__`（主任照片）、`__QR_URL__`（入群二维码）填真实图片的 https 地址；ruici 的 `__ASSET_BASE_URL__` 填 COS 基址（如 `https://picgo-1302991947.cos.ap-guangzhou.myqcloud.com`）。**任何图片占位符都不得填本地相对路径**，否则公众号内裂图。COS 等 https 地址只是源地址，推草稿后最终须为微信图库 `mmbiz.qpic.cn`。
 
 ## 可用组件
 
@@ -1010,7 +1012,7 @@ template3 系列组件（文案为占位示例，按素材替换；全部 inline
 1. 输出完整的 HTML 代码到指定文件路径
 2. 文件命名格式：`{主题}_公众号_{配色}.html`
 3. 可直接粘贴到135编辑器的"HTML源码"模式使用
-4. 图片使用已有素材中的链接，或使用 Unsplash 免费图片
+4. 图片使用已有素材中的链接，或使用 Unsplash 免费图片（均为生成阶段源地址；推草稿后须换成微信图库 `mmbiz.qpic.cn`，见「图片处理与微信图库上传路径」）
 
 ## 使用方式
 
@@ -1038,7 +1040,8 @@ python3 scripts/push-draft.py push 文章.html --title "标题(<=32字)" --cover
 ```
 
 - 凭据在 `~/mp-<账号>-wechat.env`（AppID= / APP_secret=，本人填，不经聊天）；默认账号 xiaoyibao，换号加新 env 文件并用 --account 指定。
-- 外链图（Unsplash/COS）自动换微信图床，mmbiz 保留；封面必填；推后自动回读核对并报 media_id。
+- 外链图（Unsplash/COS）和本地图自动经 `media/uploadimg` 换成微信图库 `mmbiz.qpic.cn`，已是 mmbiz 的保留；封面必填；推后自动回读核对标题并报 media_id（**不检查图片地址**）。
+- 图片从预处理、上传微信图库、回写归档到回读校验的完整路径，见下一节「图片处理与微信图库上传路径」。
 - **硬约束：推送草稿箱正文须 `<20000` 字符**（微信 `draft/add` 上限，含换图床后的 `mmbiz.qpic.cn` URL 增量；`examples` 中未精简长文常达 23k–37k）。准备走 API 推送的文章，在生成阶段必须主动控体积，**禁止靠删减核心文字或配图凑字数**：
   1. **外层继承排版**：在最外层 `<section>` 统一声明 `font-family` / `color` / `line-height` / `font-size`，不要在每个 `<p>` 里重复写相同样式。
   2. **合并同类列表**：连续条目用单个 `<p>` + `<br>• ` 连接，不要拆成数十个带重样式的 `<p>`/`<span>`。
@@ -1047,6 +1050,71 @@ python3 scripts/push-draft.py push 文章.html --title "标题(<=32字)" --cover
   5. 若正文纯文本本身过大、精简样式后仍超限，明确告知用户并改走**拆篇**或**135 编辑器/后台手动粘贴**（编辑器上限更高）。
 - 只到草稿箱，没有发表/群发命令；发表由用户本人在后台点。40164=出口 IP 不在白名单，脚本会重试并报 IP。
 - 实测记录：2026-12-18 云南白药例文（13,118 字符）推草稿成功；2026-12-19《中国癌症负担与防控综述》（纯文本 ~8,290 字符 + 5 张论文配图 + 完整 Nature 摘要要点译文）通过上述精简规则**零删减**压至 **19,158 字符**（换图床后），推草稿成功并回读一致。
+
+## 图片处理与微信图库上传路径（必须，2026-12-24）
+
+> **一句话规则**：公众号正文里所有 `<img src>` 的**最终地址必须是微信图库 `mmbiz.qpic.cn`**（接口返回 `http://mmbiz.qpic.cn/...` 或 `https://mmbiz.qpic.cn/...` 均可）。
+> 本地路径、COS、Unsplash 等外链只能作为**生成阶段的源地址 / 中间存储**，不能作为交付草稿箱、归档或同步给用户的最终地址。
+
+### 全链路（四步）
+
+```
+原图 ──① prepare-images.py──▶ 微信规格本地图 ──② 写入工作稿 HTML（本地路径或 COS 源地址）
+     ──③ push-draft.py 推草稿：media/uploadimg 上传 → 替换为 mmbiz.qpic.cn（封面走 material/add_material → thumb_media_id）
+     ──④ draft/get 回读校验图片地址 ──▶ 把 mmbiz 地址回写归档 HTML（本地 / 飞书同步）
+```
+
+### ① 本地图片预处理（`scripts/prepare-images.py`）
+
+原图（AI 生成图、截图、用户给的图）先加工成微信发布规格：
+
+```bash
+python3 scripts/prepare-images.py body   原图.png 正文图.jpg     # 正文图：宽 1080、JPEG、<1MB（media/uploadimg 上限）
+python3 scripts/prepare-images.py cover  原图.png 封面.jpg       # 封面：中心裁 2.35:1 → 900×383（主体放中央，分享时微信裁中心 1:1）
+python3 scripts/prepare-images.py square 原图.png 方图.jpg       # 方图：1080×1080（分享卡/贴图/小绿书）
+python3 scripts/prepare-images.py all    原图.png 输出前缀        # 一次出封面 + 方图
+```
+
+这一步只改尺寸、裁切和体积，**不会**生成微信图库链接。
+
+### ② 为什么必须走微信图库（不能留外链 / COS / 本地路径）
+
+- 微信公众平台会**过滤或拦截第三方外链图片**（COS、Unsplash、其他图床都算），本地路径和相对路径在公众号里直接裂图；外链还可能撞防盗链或被二次编码 404。
+- **正文图**（头部 logo、正文配图、尾图）必须经微信官方接口上传图文消息内图片：
+  `POST https://api.weixin.qq.com/cgi-bin/media/uploadimg?access_token=...`，返回的 `url` 即微信图库地址（域名 `mmbiz.qpic.cn`）。
+- **封面图**不写进正文 `<img>`，经 `POST https://api.weixin.qq.com/cgi-bin/material/add_material?access_token=...&type=image` 上传为永久素材，拿到 `media_id`，作为草稿的 `thumb_media_id`。
+- COS / PicGo / 用户自己的 CDN 只是**可选的中间存储或素材来源**（保存原图、给模板提供干净的源地址、跨机器传递素材），**不是**公众号文章的最终图片地址。
+
+### ③ 推草稿箱与链接回写（`scripts/push-draft.py`）
+
+```bash
+python3 scripts/push-draft.py check
+python3 scripts/push-draft.py push 文章.html --title "标题(<=32字)" --cover 封面.jpg --author 小胰宝 --digest 摘要 [--account xiaoyibao]
+```
+
+`push-draft.py` 的 `rehost()` 会扫描正文所有 `<img src>`：
+
+- 已是 `mmbiz.qpic.cn` / `mmbiz.qlogo.cn` 的保留；
+- `http(s)` 外链（COS、Unsplash 等）先下载到临时文件，再 `media/uploadimg`；
+- 本地路径（相对路径按 HTML 所在目录解析）直接 `media/uploadimg`；
+- 上传成功后把 `src` 替换成返回的 `mmbiz.qpic.cn` 地址，封面经 `material/add_material` 取 `thumb_media_id`，再 `draft/add`。
+
+注意：
+
+- 工作稿里暂时写本地路径或 COS 地址是可以的，**前提是随后用 `push-draft.py` 推送**；手动粘贴到 135 编辑器或后台时不经过脚本，必须事先换成 `mmbiz.qpic.cn`，或在编辑器里用微信自带的图片上传。
+- **脚本只在内存里替换，不会把替换后的地址写回本地 HTML。** 所以归档、发给用户、同步飞书的 HTML，必须把每个正文 `<img src>` **回写**成微信图库地址，否则本地文件仍是本地路径或外链，打开或再分发时裂图，也和草稿箱里的实际内容不一致。
+- 回写办法（二选一）：
+  1. 推送后用 `draft/get`（传 `media_id`）取回 `news_item[0].content`，把其中的图片地址对应写回归档 HTML；
+  2. 推送前自行逐张调用 `media/uploadimg`，把返回的 `url` 写进 HTML 后再推送（已是 mmbiz 的图脚本会原样保留）。
+- `push-draft.py push` 走 `draft/add`，每次都会**新建**一篇草稿。修改已有草稿、避免草稿箱多出重复稿时，用 `draft/update`（传原 `media_id` 与 `index: 0`），更新前同样先把图片全部换成微信图库地址。
+
+### ④ 推后回读校验与预览防盗链
+
+- 推完（新增或更新）后用 `draft/get` 回读正文，逐个检查 `<img>` 的 `src` / `data-src`：
+  - 必须**全部**是 `mmbiz.qpic.cn` 地址；
+  - 不得残留本地路径、相对路径、COS、Unsplash 或其他外链。
+- `push-draft.py` 推后的自动回读只核对**标题**和 `media_id`，**不检查图片地址**，这一步要另外做，并把结果一起报给用户。
+- 本地或普通网页预览 `mmbiz.qpic.cn` 图片时，`<img>` 要带 `referrerpolicy="no-referrer"`：带外部 Referer 请求时，微信 CDN 会返回 140×140 的「未经允许不可引用」占位图，看起来像裂图（见核心规则 7）。公众号编辑器和草稿箱后台里由微信自己加载，不受这个预览问题影响。回读内容里若没有该属性，不必因此判定推送失败；归档 HTML 里建议补上，方便本地预览。
 
 ## 配图生成（可选，触发式，2026-12-18 新增）
 
@@ -1071,7 +1139,7 @@ python3 scripts/push-draft.py push 文章.html --title "标题(<=32字)" --cover
    - **Codex**：在 Codex 环境直接调用其内置 `image_generation` 能力生成原图到本地。
    - **无原生生图能力且本机无 `gemini-api` 凭据的其他 agent**：先跑 `which gemini-api && gemini-api whoami` 确认；仍不可用时，只输出英文生图提示词清单，不假装已生成。
 3. 生图提示词统一风格：与所选模板色系一致（把主色写进提示词）、扁平插画或柔和医疗插画、留白、**图内不放文字**（AI 中文必出错；标题要上图时事后用程序叠字）。
-4. **尺寸后处理（非生图）**：用 `scripts/prepare-images.py`（底层调用 macOS 自带的 `sips` 缩放/裁剪/压缩工具）把原图加工为微信发布规格（正文图宽 `1080` 且 `<1MB`、封面 `900×383`、方图 `1080×1080`），将本地输出路径插进 HTML；`push-draft.py` 推草稿时会自动换微信图床。
+4. **尺寸后处理（非生图）**：用 `scripts/prepare-images.py`（底层调用 macOS 自带的 `sips` 缩放/裁剪/压缩工具）把原图加工为微信发布规格（正文图宽 `1080` 且 `<1MB`、封面 `900×383`、方图 `1080×1080`），将本地输出路径插进 HTML；`push-draft.py` 推草稿时会自动经 `media/uploadimg` 换成微信图库 `mmbiz.qpic.cn`，但不会写回本地文件，归档 HTML 需另行回写并 `draft/get` 校验（见「图片处理与微信图库上传路径」）。
 5. 推草稿前把图发用户确认；用户说换哪张就只重做哪张。
 
 ### 医学配图红线
