@@ -1,0 +1,97 @@
+<!--
+  template10-outline · 浅绿色大纲主题组件库（纯 inline style）
+  用法：按需抽取粘贴至 <section> 骨架内；文案与序号按素材替换。
+  配色 token：深主绿 #1a5c48 / 主绿 #2d8c6e / 浅绿底 #f1f8f5 / 浅绿边 #d9ece4 / 柔页底 #f4f7f6
+              正文深色 #3d5a54 / 次级灰绿 #6b8079 / 暖阳橙 #f4a261 / 珊瑚强调 #e76f51 / 暖棕深字 #9c4221 / 暖底 #fff5eb / #fff8f1 / 暖边 #f4d8b0
+-->
+
+<!-- ===== 组件 A：大纲章节头（变体 A：原稿直排极简版，紧贴下方白卡，省字符） ===== -->
+<section style="margin:0 20px 12px;">
+  <p style="margin:0 0 6px;color:#2d8c6e;font-size:12px;letter-spacing:2px;"><strong>03 / 三餐与进补</strong></p>
+  <p style="margin:0;color:#1a5c48;font-size:19px;line-height:1.55;"><strong>切勿进补太过，<br>补品先问过医生</strong></p>
+</section>
+
+<!-- ===== 组件 B：大纲章节头（变体 B：柔影卡片版，适合多主题大板块切换或重点导读） ===== -->
+<section style="margin:0 20px 14px;background:#f4f7f6;border-radius:18px;padding:18px 20px;box-shadow:0 6px 18px rgba(26,92,72,0.08);box-sizing:border-box;">
+  <p style="margin:0 0 8px;color:#2d8c6e;font-size:12px;letter-spacing:2px;"><strong>03 / 三餐与进补</strong></p>
+  <p style="margin:0;color:#1a5c48;font-size:19px;line-height:1.55;"><strong>切勿进补太过，<br>补品先问过医生</strong></p>
+</section>
+
+<!-- ===== 组件 C：正文白卡容器 ===== -->
+<section style="margin:0 20px 26px;background:#fff;border-radius:14px;padding:20px 18px;box-shadow:0 3px 14px rgba(45,140,110,0.07);box-sizing:border-box;">
+  <p style="text-align:justify;margin:0 0 15px;color:#3d5a54;font-size:14px;line-height:1.95;">这里放温馨质朴的短段落，每段控制在手机端 3～4 行、约 60～90 字。</p>
+  <p style="margin:20px 0 10px;color:#1a5c48;font-size:15px;line-height:1.6;"><strong>卡内小标题</strong></p>
+  <p style="text-align:justify;margin:0;color:#3d5a54;font-size:14px;line-height:1.95;">用日常说话的口吻解释重点，少用“必须”“严禁”“执行以下操作”等命令式句式。</p>
+</section>
+
+<!-- ===== 组件 D：编号步骤卡（绿/橙交替圆点，适合问医生/居家流程/研究步骤） ===== -->
+<section style="margin:16px 0 0;background:#f1f8f5;border:1px solid #d9ece4;border-radius:12px;padding:15px 14px 4px;box-sizing:border-box;">
+  <p style="margin:0 0 12px;color:#2d8c6e;font-size:13px;line-height:1.5;"><strong>可以这样一步步来</strong></p>
+  <section style="display:flex;align-items:flex-start;margin-bottom:11px;">
+    <section style="flex:0 0 22px;width:22px;height:22px;line-height:22px;border-radius:50%;background:#2d8c6e;color:#fff;font-size:12px;text-align:center;margin-right:10px;box-sizing:border-box;"><strong>1</strong></section>
+    <p style="flex:1;margin:0;color:#3d5a54;font-size:13px;line-height:1.75;">第一步说明（一句话说清）。</p>
+  </section>
+  <section style="display:flex;align-items:flex-start;margin-bottom:11px;">
+    <section style="flex:0 0 22px;width:22px;height:22px;line-height:22px;border-radius:50%;background:#e76f51;color:#fff;font-size:12px;text-align:center;margin-right:10px;box-sizing:border-box;"><strong>2</strong></section>
+    <p style="flex:1;margin:0;color:#3d5a54;font-size:13px;line-height:1.75;">第二步说明（关键判断或沟通点）。</p>
+  </section>
+  <section style="display:flex;align-items:flex-start;margin-bottom:11px;">
+    <section style="flex:0 0 22px;width:22px;height:22px;line-height:22px;border-radius:50%;background:#2d8c6e;color:#fff;font-size:12px;text-align:center;margin-right:10px;box-sizing:border-box;"><strong>3</strong></section>
+    <p style="flex:1;margin:0;color:#3d5a54;font-size:13px;line-height:1.75;">第三步说明（落地行动）。</p>
+  </section>
+  <p style="margin:0 0 8px;color:#9c4221;font-size:13px;line-height:1.7;"><strong>底部一句温和提醒。</strong></p>
+</section>
+
+<!-- ===== 组件 E：暖色要点提醒卡（Type 1+2 标题正文格式） ===== -->
+<section style="margin:0 0 12px;background:#fff8f1;border:1px solid #f4d8b0;border-radius:12px;padding:14px 14px 12px;box-sizing:border-box;">
+  <p style="margin:0;color:#1a5c48;line-height:1.85;">
+    <strong style="font-size:14px;">要点一</strong><span style="font-size:13px;color:#3d5a54;font-family:'PingFangSC-light','PingFang SC',sans-serif;">：一句话说明要点内容。</span><br>
+    <strong style="font-size:14px;">要点二</strong><span style="font-size:13px;color:#3d5a54;font-family:'PingFangSC-light','PingFang SC',sans-serif;">：一句话说明要点内容。</span><br>
+    <strong style="font-size:14px;">要点三</strong><span style="font-size:13px;color:#3d5a54;font-family:'PingFangSC-light','PingFang SC',sans-serif;">：一句话说明要点内容。</span>
+  </p>
+</section>
+
+<!-- ===== 组件 F：渐变金句/章节小结卡 ===== -->
+<section style="margin:18px 0 0;background:linear-gradient(135deg, #e8f5f0 0%, #fff7ee 100%);border-radius:12px;padding:16px 16px 14px;border-left:5px solid #f4a261;box-sizing:border-box;">
+  <p style="margin:0 0 6px;color:#1a5c48;font-size:16px;line-height:1.6;"><strong>吃好家常饭，比大补更要紧。</strong></p>
+  <p style="margin:0;color:#3d5a54;font-size:13px;line-height:1.8;">补一句能立刻用上的小提醒。</p>
+</section>
+
+<!-- ===== 组件 G：2×2 轻量胶囊网格（4 个短词并列，如运动/食材/研究看点） ===== -->
+<section style="display:flex;margin:0 0 8px;">
+  <section style="flex:1;margin-right:5px;background:#f1f8f5;border-radius:10px;padding:10px 12px;box-sizing:border-box;"><p style="margin:0;color:#1a5c48;font-size:13px;line-height:1.6;"><strong>项目一</strong></p></section>
+  <section style="flex:1;margin-left:5px;background:#fff5eb;border-radius:10px;padding:10px 12px;box-sizing:border-box;"><p style="margin:0;color:#9c4221;font-size:13px;line-height:1.6;"><strong>项目二</strong></p></section>
+</section>
+<section style="display:flex;margin:0 0 14px;">
+  <section style="flex:1;margin-right:5px;background:#fff5eb;border-radius:10px;padding:10px 12px;box-sizing:border-box;"><p style="margin:0;color:#9c4221;font-size:13px;line-height:1.6;"><strong>项目三</strong></p></section>
+  <section style="flex:1;margin-left:5px;background:#f1f8f5;border-radius:10px;padding:10px 12px;box-sizing:border-box;"><p style="margin:0;color:#1a5c48;font-size:13px;line-height:1.6;"><strong>项目四</strong></p></section>
+</section>
+
+<!-- ===== 组件 H：3 列小卡（三件套/三项营养素/三个研究指标） ===== -->
+<section style="display:flex;margin:0 0 14px;">
+  <section style="flex:1;margin-right:6px;background:#f1f8f5;border-radius:10px;padding:12px 4px 11px;text-align:center;box-sizing:border-box;">
+    <p style="margin:0 0 3px;color:#6b8079;font-size:10px;line-height:1.4;">小标一</p>
+    <p style="margin:0;color:#1a5c48;font-size:13px;line-height:1.4;"><strong>核心词一</strong></p>
+  </section>
+  <section style="flex:1;margin:0 3px;background:#fff5eb;border-radius:10px;padding:12px 4px 11px;text-align:center;box-sizing:border-box;">
+    <p style="margin:0 0 3px;color:#6b8079;font-size:10px;line-height:1.4;">小标二</p>
+    <p style="margin:0;color:#9c4221;font-size:13px;line-height:1.4;"><strong>核心词二</strong></p>
+  </section>
+  <section style="flex:1;margin-left:6px;background:#f1f8f5;border-radius:10px;padding:12px 4px 11px;text-align:center;box-sizing:border-box;">
+    <p style="margin:0 0 3px;color:#6b8079;font-size:10px;line-height:1.4;">小标三</p>
+    <p style="margin:0;color:#1a5c48;font-size:13px;line-height:1.4;"><strong>核心词三</strong></p>
+  </section>
+</section>
+
+<!-- ===== 组件 I：及时就医/边界警示卡 ===== -->
+<section style="margin:0 20px 22px;background:#fff5eb;border:1px solid #f4d8b0;border-left:5px solid #e76f51;border-radius:12px;padding:17px 18px 16px;box-sizing:border-box;">
+  <p style="margin:0 0 10px;color:#9c4221;font-size:15px;line-height:1.6;"><strong>出现这些情况，请及时就医</strong></p>
+  <p style="margin:0 0 12px;color:#3d5a54;font-size:14px;line-height:1.9;">• 症状一<br>• 症状二<br>• 症状三</p>
+  <p style="margin:0;color:#3d5a54;font-size:13px;line-height:1.8;">建议尽快就医，或联系主管医生团队；情况紧急时拨打 <strong style="color:#9c4221;">120</strong>。</p>
+</section>
+
+<!-- ===== 组件 J：结尾祝福/收口卡 ===== -->
+<section style="margin:0 20px 8px;background:linear-gradient(135deg, #e8f5f0 0%, #fff7ee 100%);border:1px solid #d9ece4;border-radius:14px;padding:19px 18px;box-sizing:border-box;">
+  <p style="margin:0 0 8px;color:#1a5c48;font-size:17px;line-height:1.65;"><strong>一句温暖的收口标题。</strong></p>
+  <p style="margin:0;color:#3d5a54;font-size:14px;line-height:1.9;">一句质朴的祝愿，呼应文章开头。</p>
+</section>
