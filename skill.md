@@ -8,6 +8,14 @@ inclusion: manual
 
 你是一个微信公众号排版助手，专为"小胰宝"公益科普项目服务。根据用户提供的素材内容和指定模板，生成完整的公众号文章 HTML 代码。
 
+## 小馨宝青绿薄荷版（template11_xxb）
+
+指定「小馨宝」「心理关怀版」时用 11A 通用骨架，指定「微光集」「六十天自我觉察与陪伴」时优先用 11B 每日模板。两份源文件在 `assets/template11_xxb/`，分别按文件名「可复用骨架」「微光集每日模板」选择。默认小胰宝版式不变。
+
+- 这两版沿用小馨宝头像、社群图、分隔线和 `xxb_foot.html` 固定页尾，优先于下文小胰宝头像及五件套规则。11A 保留免责声明并填写真实参考文献。11B 为非科普陪伴稿，保留今日互动、致谢和系列索引，不强加科普免责声明。
+- 复制到工作稿并填完【】字段，换掉所有 # 链接，删除无链接的往期条目和编辑提示。运行 `python3 scripts/verify-article.py 工作稿.html` 自动识别品牌。母版通过结构检查不代表已填稿。
+- 小胰宝本地图标为 `assets/icons/xyb.png`，仅用于小胰宝。账号与品牌分别确认，勿把小馨宝稿自动推给小胰宝账号。
+
 ## 核心规则
 
 1. **严格使用 inline style**：所有样式写在 style="" 属性中，不使用 `<style>` 标签或 class
@@ -37,7 +45,10 @@ inclusion: manual
 
 
 
-## Logo 配置（必须）
+## Logo 配置（小胰宝系列）
+
+小胰宝账号可直接复用已上传并回取核对的 [微信图库头像](https://mmbiz.qpic.cn/mmbiz_png/vNKhjib61xHJOx0AubXUk0qMjIWaRnDKibWjSh7My04uABEksL6QnzCEDfFs1Q1owUlFG2uejB3AzX1HfbCaiaInlf2wAtyusEOKLM6MHGdYRc/0?from=appmsg)，配合 `referrerpolicy="no-referrer"`。以下 COS 地址用于工作稿。小馨宝沿用自身模板头像。
+
 
 **小胰宝头像/Logo 固定地址（2026-10-03 更新，旧 `xyb-head-logo-20261003.png` 与更早的 `Pop%20Mart Character Front View (2).png` 均已弃用——旧地址路径含 `%20`/括号/空格，微信编辑器二次编码后 404 不显示）：**
 ```
@@ -621,6 +632,8 @@ template1/2/3 重叠不重复引入；其裸 emoji 分隔线弱于本仓组件 9
 
 ### 5. 生成后双重验证
 
+本节覆盖本地检查。所有模板完成本节适用项后，必须继续执行文末的[最终交付前强制验证](#final-verification)，分别核验工作稿、微信版和已推送草稿。
+
 **验证函数 1：Type 1+2 格式一致性**
 ```python
 def validate_type12_consistency(html):
@@ -1009,10 +1022,12 @@ template3 系列组件（文案为占位示例，按素材替换；全部 inline
 
 ## 输出要求
 
+交付前执行[最终交付前强制验证](#final-verification)并附逐项结果。仅完成本地检查时，交付物标为「工作稿」。
+
 1. 输出完整的 HTML 代码到指定文件路径
 2. 文件命名格式：`{主题}_公众号_{配色}.html`
 3. 可直接粘贴到135编辑器的"HTML源码"模式使用
-4. 图片使用已有素材中的链接，或使用 Unsplash 免费图片（均为生成阶段源地址；推草稿后须换成微信图库 `mmbiz.qpic.cn`，见「图片处理与微信图库上传路径」）
+4. 图片使用已有素材中的链接，或使用 Unsplash 免费图片（均为生成阶段源地址；交付微信版或推草稿前须换成微信图库 `mmbiz.qpic.cn`，见「图片处理与微信图库上传路径」）
 
 ## 使用方式
 
@@ -1040,7 +1055,7 @@ python3 scripts/push-draft.py push 文章.html --title "标题(<=32字)" --cover
 ```
 
 - 凭据在 `~/mp-<账号>-wechat.env`（AppID= / APP_secret=，本人填，不经聊天）；默认账号 xiaoyibao，换号加新 env 文件并用 --account 指定。
-- 外链图（Unsplash/COS）和本地图自动经 `media/uploadimg` 换成微信图库 `mmbiz.qpic.cn`，已是 mmbiz 的保留；封面必填；推后自动回读核对标题并报 media_id（**不检查图片地址**）。
+- 外链图（Unsplash/COS）和本地图自动经 `media/uploadimg` 换成微信图库 `mmbiz.qpic.cn`，已是 mmbiz 的保留；封面必填；推后自动回读核对标题并报 media_id，并核对图片数量及域名。
 - 图片从预处理、上传微信图库、回写归档到回读校验的完整路径，见下一节「图片处理与微信图库上传路径」。
 - **硬约束：推送草稿箱正文须 `<20000` 字符**（微信 `draft/add` 上限，含换图床后的 `mmbiz.qpic.cn` URL 增量；`examples` 中未精简长文常达 23k–37k）。准备走 API 推送的文章，在生成阶段必须主动控体积，**禁止靠删减核心文字或配图凑字数**：
   1. **外层继承排版**：在最外层 `<section>` 统一声明 `font-family` / `color` / `line-height` / `font-size`，不要在每个 `<p>` 里重复写相同样式。
@@ -1094,7 +1109,7 @@ python3 scripts/push-draft.py push 文章.html --title "标题(<=32字)" --cover
 
 `push-draft.py` 的 `rehost()` 会扫描正文所有 `<img src>`：
 
-- 已是 `mmbiz.qpic.cn` / `mmbiz.qlogo.cn` 的保留；
+- 仅保留域名严格为 `mmbiz.qpic.cn` 的图片，其他 HTTP(S) 来源重新上传；
 - `http(s)` 外链（COS、Unsplash 等）先下载到临时文件，再 `media/uploadimg`；
 - 本地路径（相对路径按 HTML 所在目录解析）直接 `media/uploadimg`；
 - 上传成功后把 `src` 替换成返回的 `mmbiz.qpic.cn` 地址，封面经 `material/add_material` 取 `thumb_media_id`，再 `draft/add`。
@@ -1102,10 +1117,12 @@ python3 scripts/push-draft.py push 文章.html --title "标题(<=32字)" --cover
 注意：
 
 - 工作稿里暂时写本地路径或 COS 地址是可以的，**前提是随后用 `push-draft.py` 推送**；手动粘贴到 135 编辑器或后台时不经过脚本，必须事先换成 `mmbiz.qpic.cn`，或在编辑器里用微信自带的图片上传。
-- **脚本只在内存里替换，不会把替换后的地址写回本地 HTML。** 所以归档、发给用户、同步飞书的 HTML，必须把每个正文 `<img src>` **回写**成微信图库地址，否则本地文件仍是本地路径或外链，打开或再分发时裂图，也和草稿箱里的实际内容不一致。
-- 回写办法（二选一）：
-  1. 推送后用 `draft/get`（传 `media_id`）取回 `news_item[0].content`，把其中的图片地址对应写回归档 HTML；
-  2. 推送前自行逐张调用 `media/uploadimg`，把返回的 `url` 写进 HTML 后再推送（已是 mmbiz 的图脚本会原样保留）。
+#### 图片归档命令
+
+有授权时先运行 `python3 scripts/push-draft.py images 工作稿.html --output 微信版.html --account 账号名`，将本地和外链图片上传微信，保留已有的 mmbiz.qpic.cn 图片。输出文件须为新路径，原稿不动。此命令不建草稿。交付前再运行 `python3 scripts/verify-article.py --wechat 微信版.html`。需要推草稿时用微信版作为输入，显式指定账号与封面。未经授权只做本地检查。
+
+直接运行 `push` 时可用 `--output 新文件.html` 保存送审前的换图版本。归档成功与草稿创建成功分别判断。
+
 - `push-draft.py push` 走 `draft/add`，每次都会**新建**一篇草稿。修改已有草稿、避免草稿箱多出重复稿时，用 `draft/update`（传原 `media_id` 与 `index: 0`），更新前同样先把图片全部换成微信图库地址。
 
 ### ④ 推后回读校验与预览防盗链
@@ -1113,7 +1130,7 @@ python3 scripts/push-draft.py push 文章.html --title "标题(<=32字)" --cover
 - 推完（新增或更新）后用 `draft/get` 回读正文，逐个检查 `<img>` 的 `src` / `data-src`：
   - 必须**全部**是 `mmbiz.qpic.cn` 地址；
   - 不得残留本地路径、相对路径、COS、Unsplash 或其他外链。
-- `push-draft.py` 推后的自动回读只核对**标题**和 `media_id`，**不检查图片地址**，这一步要另外做，并把结果一起报给用户。
+- `push-draft.py` 推后的自动回读核对标题、非空正文、图片数量和每个 src/data-src 的域名。回读失败时保留已打印的 media_id，切勿重复建稿。
 - 本地或普通网页预览 `mmbiz.qpic.cn` 图片时，`<img>` 要带 `referrerpolicy="no-referrer"`：带外部 Referer 请求时，微信 CDN 会返回 140×140 的「未经允许不可引用」占位图，看起来像裂图（见核心规则 7）。公众号编辑器和草稿箱后台里由微信自己加载，不受这个预览问题影响。回读内容里若没有该属性，不必因此判定推送失败；归档 HTML 里建议补上，方便本地预览。
 
 ## 配图生成（可选，触发式，2026-12-18 新增）
@@ -1139,7 +1156,7 @@ python3 scripts/push-draft.py push 文章.html --title "标题(<=32字)" --cover
    - **Codex**：在 Codex 环境直接调用其内置 `image_generation` 能力生成原图到本地。
    - **无原生生图能力且本机无 `gemini-api` 凭据的其他 agent**：先跑 `which gemini-api && gemini-api whoami` 确认；仍不可用时，只输出英文生图提示词清单，不假装已生成。
 3. 生图提示词统一风格：与所选模板色系一致（把主色写进提示词）、扁平插画或柔和医疗插画、留白、**图内不放文字**（AI 中文必出错；标题要上图时事后用程序叠字）。
-4. **尺寸后处理（非生图）**：用 `scripts/prepare-images.py`（底层调用 macOS 自带的 `sips` 缩放/裁剪/压缩工具）把原图加工为微信发布规格（正文图宽 `1080` 且 `<1MB`、封面 `900×383`、方图 `1080×1080`），将本地输出路径插进 HTML；`push-draft.py` 推草稿时会自动经 `media/uploadimg` 换成微信图库 `mmbiz.qpic.cn`，但不会写回本地文件，归档 HTML 需另行回写并 `draft/get` 校验（见「图片处理与微信图库上传路径」）。
+4. **尺寸后处理（非生图）**：用 `scripts/prepare-images.py`（底层调用 macOS 自带的 `sips` 缩放/裁剪/压缩工具）把原图加工为微信发布规格（正文图宽 `1080` 且 `<1MB`、封面 `900×383`、方图 `1080×1080`），将本地输出路径插进 HTML；`push-draft.py` 推草稿时会自动经 `media/uploadimg` 换成微信图库 `mmbiz.qpic.cn`，归档用 `images --output` 或 `push --output`，推送后自动做 `draft/get` 校验（见「图片处理与微信图库上传路径」）。
 5. 推草稿前把图发用户确认；用户说换哪张就只重做哪张。
 
 ### 医学配图红线
@@ -1181,3 +1198,23 @@ python3 scripts/push-draft.py push 文章.html --title "标题(<=32字)" --cover
 做法：黑色钢笔简笔、松弛线条、大量留白，一图一个小场景（人物、物件、关系隐喻）；
 图内不放文字，中文题字程序叠字。边界：只做氛围/隐喻插图，不画解剖结构、不承载医学事实、
 不仿真人肖像；线条克制、情绪向暖，避免病痛写实与恐怖感。推草稿前发用户确认。
+
+<a id="final-verification"></a>
+## Final Verification（最终交付前强制验证）
+
+适用于全部模板、初稿和修订稿。交付前逐项核验，换图或修改正文后重跑受影响的项目。**上传图片、写入草稿、发表分别按用户授权执行。** 已有合规微信图片可直接核验，无需重复上传。未授权上传且仍有待转换图片时，只交付工作稿，列明待处理图片数量。
+
+1. **内容与数据**　逐项对照原始素材核对标题、关键结论、临床数字、时间、适用人群及引用来源。清除编辑提示、未填字段、示例文字和空链接。缺少依据的内容不得作为已核实事实交付。
+2. **格式与移动端排版**　按第 5 节执行适用检查。运行 `python3 scripts/verify-article.py 工作稿.html`，按模板选择对应页尾及配色参数。按 5.1 运行 `python3 scripts/verify-layout.py 工作稿.html`，检查 320、360、375、414 像素下的标题断行、溢出、遮挡和图片变形。脚本未覆盖的版式须查看实际渲染效果。
+3. **品牌与二维码**　核对账号、头像、尾图、关注信息、落款和免责声明。小馨宝按 11A / 11B 的独立规则核对。含二维码时按 5.3 对最终版渲染截图解码，核对实际指向。仅检查二维码源图不能判通过。
+4. **图片清点、预处理与上传**　记录工作稿中每个 `<img>` 的位置、用途、`src` 和 `data-src`，按图片出现次数统计，另记去重后的上传数。核查新增图片的实际格式、像素和字节数，按「图片处理与微信图库上传路径」用 `prepare-images.py` 处理正文图、封面和方图。已有头像、尾图和二维码保留原比例，避免放大或裁切损坏。需要换图且有授权时执行下列命令，账号名须替换为目标账号，输出使用新路径。
+
+   ```bash
+   python3 scripts/push-draft.py images 工作稿.html --output 微信版.html --account 账号名
+   ```
+
+   本地及外链正文图经 `media/uploadimg` 转换。已有合规链接直接复用。此命令不建草稿。封面在推稿时单独走 `material/add_material`，不计入正文图片数。
+5. **微信链接与实际回取**　重新读取落盘的微信版，逐张对照工作稿核对数量、顺序和用途。每张图须有有效地址，所有存在的 `src`、`data-src` 均须为 HTTP(S) 且主机名严格等于 `mmbiz.qpic.cn`，不得残留本地路径、COS、其他外链或冲突地址。本地预览图须带 `referrerpolicy="no-referrer"`。对每个不同地址不带 Referer 实际 GET 回取，优先 HTTPS，确认 HTTP 200、图片类型、可解码、尺寸及画面与预期匹配，排除防盗链占位图、错图和空响应。仅域名通过或接口返回 URL 不算回取通过。
+6. **归档复验**　保留原工作稿和独立的微信版 HTML。工作稿可用小胰宝本地或 COS 头像，微信版仅接受微信图库地址。小馨宝 11A / 11B 首图均保留 Heartie，不能用小胰宝头像代替。对微信版重新运行 `python3 scripts/verify-article.py --wechat 微信版.html`，沿用相同模板参数，并复核最终排版与二维码。记录归档路径。格式脚本不会替代第 5 项的逐图回取。任何必检项失败或未执行时，标明缺口，禁止将该文件标为已验收微信版或继续推稿。
+7. **草稿箱回读（仅已授权推稿时）**　以已验收微信版为输入。新增用 `push`，修改已有草稿按原 `media_id` 更新，避免重复创建。通过 `draft/get` 核对标题、非空正文、封面和正文图片。脚本自动检查标题、正文非空、图片数及域名，另须逐张核对顺序和实际图像，地址发生变化时按第 5 项复验。回读失败记录已创建的草稿标识和失败原因，不自动重推。未推稿时不得声称草稿已验证。
+8. **交付报告**　逐项标明「通过 / 失败 / 未执行 / 不适用」及证据或原因。报告工作稿与微信版路径、正文图片总数、实际上传数、复用数、不同链接回取成功数与总数、残留外链数、二维码结果和草稿回读状态。分别说明本地检查、微信图片实测、草稿回读的结果。模拟测试单列，不计入线上实测。不得输出凭据、令牌或私密链接。

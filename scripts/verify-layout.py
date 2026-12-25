@@ -65,6 +65,9 @@ def shorthand(style: str, prop: str, default=(0.0, 0.0, 0.0, 0.0)):
     vals = []
     for p in parts:
         mm = re.fullmatch(r"(-?[0-9.]+)px", p)
+        if p == "0":
+            vals.append(0.0)
+            continue
         if not mm:
             return default
         vals.append(float(mm.group(1)))
@@ -84,8 +87,8 @@ def px_prop(style: str, prop: str, default=0.0) -> float:
     return float(m.group(1)) if m else default
 
 
-def enclosing_section_style(html: str, pos: int) -> str:
-    """返回 pos 位置最内层包裹的 <section> 的 style。"""
+def section_styles(html: str, pos: int) -> list:
+    """从外向内列出包裹目标的 section 样式。"""
     stack = []
     for m in re.finditer(r"<(/?)(section|p)\b([^>]*?)(/?)>", html[:pos]):
         closing, tag = m.group(1), m.group(2)
@@ -96,10 +99,20 @@ def enclosing_section_style(html: str, pos: int) -> str:
                     break
         else:
             stack.append((tag, m.group(3) or ""))
-    for tag, attrs in reversed(stack):
-        if tag == "section":
-            return attrs
-    return ""
+    return [attrs for tag, attrs in stack if tag == "section"]
+
+
+def cover_index(html, paragraphs):
+    if re.search(r"小馨宝\s*·\s*(微光集|心理关怀)", html):
+        for i, para in enumerate(paragraphs):
+            styles = section_styles(html, para["start"])
+            if styles and "linear-gradient" in styles[-1] and "#2e7d6f" in styles[-1].lower():
+                return i, styles
+        sys.exit("未找到小馨宝封面标题，请检查青绿薄荷封面卡")
+    for i, para in enumerate(paragraphs):
+        if "<br" in para["inner"]:
+            return i, section_styles(html, para["start"])[-1:]
+    return None, []
 
 
 def strip_comments(html: str) -> str:
@@ -191,15 +204,17 @@ def main() -> int:
     html = strip_comments(raw_html)
 
     all_p = paras(html)
-    title_idx = next((i for i, p in enumerate(all_p) if "<br" in p["inner"]), None)
+    title_idx, styles = cover_index(html, all_p)
 
     lines, geo = [], {}
     if title_idx is not None:
         t = all_p[title_idx]
-        card_style = enclosing_section_style(html, t["start"])
-        m = shorthand(card_style, "margin", (0.0, 0.0, 0.0, 0.0))
-        p = shorthand(card_style, "padding", (0.0, 0.0, 0.0, 0.0))
-        geo = {"title": m[1] + m[3] + p[1] + p[3]}
+        geo["title"] = sum(
+            sum(shorthand(style, prop)[1::2])
+            for style in styles for prop in ("margin", "padding")
+        )
+        if not segments(t["inner"]):
+            sys.exit("封面标题为空")
         for text in segments(t["inner"]):
             lines.append((text, style_px(t["style"], "font-size", 20), "标题"))
         if title_idx + 1 < len(all_p):

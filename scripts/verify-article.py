@@ -32,6 +32,8 @@
 """
 
 import argparse
+from html.parser import HTMLParser
+from urllib.parse import urlsplit
 import pathlib
 import re
 import sys
@@ -80,7 +82,7 @@ def strip_comments(html: str) -> str:
 def para_texts(html: str):
     return [
         re.sub(r"\s+", "", m.group(1))
-        for m in re.finditer(r"<p[^>]*>(.*?)</p>", html, re.S)
+        for m in re.finditer(r"<p\b[^>]*>(.*?)</p>", html, re.S)
     ]
 
 
@@ -129,6 +131,59 @@ def check_balance(clean: str):
     return stack, extra
 
 
+# 微信可调整分辨率或查询串，按域名与素材路径识别头像。
+XXB_LOGO = "/sz_mmbiz_jpg/gSQUeibVLfBownuvaOxHIAu4XE5SND8ZunpqY7FcI8iby3ib3JO28hRVNHLCoB4rIO1shxNJC9E4Hcfk2L5JGwXoBMIYjZr1UlhiaQhSw3POWrY"
+XYB_LOGO = "/mmbiz_png/vNKhjib61xHJOx0AubXUk0qMjIWaRnDKibWjSh7My04uABEksL6QnzCEDfFs1Q1owUlFG2uejB3AzX1HfbCaiaInlf2wAtyusEOKLM6MHGdYRc"
+
+
+class ArticleImages(HTMLParser):
+    def __init__(self, source):
+        super().__init__()
+        self.images = []
+        self.errors = []
+        self.feed(source)
+        self.close()
+
+    def handle_starttag(self, tag, attrs):
+        if tag != "img":
+            return
+        values = dict(attrs)
+        urls = [v or "" for k, v in attrs if k in ("src", "data-src")]
+        if not urls or not all(urls) or len(set(urls)) > 1 or len(values) != len(attrs) or "srcset" in values:
+            self.errors.append(f"第 {len(self.images)+1} 张图地址缺失、重复或冲突")
+        self.images.append((values, urls))
+
+
+def check_images(clean, xxb, final):
+    parsed = ArticleImages(clean)
+    errors = parsed.errors
+    if xxb and not parsed.images:
+        errors.append("缺小馨宝头像")
+    for n, (attrs, urls) in enumerate(parsed.images, 1):
+        for src in urls:
+            try:
+                u = urlsplit(src)
+            except ValueError:
+                errors.append(f"第 {n} 张图地址无效")
+                continue
+            wx = (u.scheme in ("http", "https") and u.netloc.lower() == "mmbiz.qpic.cn"
+                  and len(u.path) > 1 and not re.search(r"\s", src))
+            if final and not wx:
+                errors.append(f"第 {n} 张图未转为微信图库地址")
+            if wx and attrs.get("referrerpolicy") != "no-referrer":
+                errors.append(f"第 {n} 张微信图缺 no-referrer")
+            if n == 1:
+                resource = u.path.rsplit("/", 1)[0]
+                heartie = wx and resource == XXB_LOGO
+                if xxb and (not heartie or attrs.get("alt") == "小胰宝"):
+                    errors.append("小馨宝须保留模板首图 Heartie，不能用小胰宝头像或尾图替代")
+                if not xxb and (heartie or attrs.get("alt") == "小馨宝"):
+                    errors.append("小胰宝稿件误用小馨宝头像")
+                if not xxb and wx and resource == XYB_LOGO:
+                    print("已识别小胰宝微信图库头像")
+    return errors
+
+
 def check_img_url_portability(clean: str):
     """图片 URL 路径里是否含「微信抓图器会二次编码」的字符。
     典型翻车样本（COS 上的 Pop Mart 头像）：
@@ -149,7 +204,7 @@ def check_img_url_portability(clean: str):
     return bad
 
 
-def check_foot_pieces(clean: str):
+def check_foot_pieces(clean: str, pieces=FOOT_PIECES):
     """foot 五件套（关于小胰宝深卡 → 尾图 → 关注我们 → 落款 → 免责）。
 
     返回 (缺件列表, 乱序描述列表)。检查前必须是**剥掉注释**的 html：
@@ -158,7 +213,7 @@ def check_foot_pieces(clean: str):
     """
     missing, ordered = [], []
     idx = {}
-    for name, marker, use_last in FOOT_PIECES:
+    for name, marker, use_last in pieces:
         positions = [m.start() for m in re.finditer(re.escape(marker), clean, re.I)]
         if not positions:
             missing.append(name)
@@ -166,7 +221,7 @@ def check_foot_pieces(clean: str):
         idx[name] = positions[-1] if use_last else positions[0]
     # 顺序校验：只比对都存在的那几件，缺件已单独报过
     prev = None
-    for name, _, _ in FOOT_PIECES:
+    for name, _, _ in pieces:
         if name not in idx:
             continue
         if prev is not None and idx[name] < idx[prev]:
@@ -184,6 +239,7 @@ def check_bare_urls(clean: str):
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("article")
+    ap.add_argument("--wechat", action="store_true", help="验收微信版，所有图片须为微信图库地址")
     ap.add_argument("--foot", default=None, help="foot 母版路径，默认 template3")
     ap.add_argument("--require-color", action="append", default=[])
     ap.add_argument("--no-foot", action="store_true", help="跳过 foot 比对")
@@ -196,10 +252,28 @@ def main() -> int:
     art = pathlib.Path(args.article)
     html = art.read_text(encoding="utf-8")
     clean = strip_comments(html)
+    header = re.search(r"<p\b[^>]*>\s*小馨宝\s*·\s*(微光集|心理关怀)\s*</p>", clean)
+    daily = bool(header and header[1] == "微光集")
+    xxb = bool(header or re.search(r">\s*关于小馨宝\s*<", clean))
+    pieces = FOOT_PIECES
+    if xxb:
+        if not args.foot:
+            foot_path = skill_root / "assets/template11_xxb/xxb_foot.html"
+        pieces = (("① 关于小馨宝", "关于小馨宝", True),) + FOOT_PIECES[1:4]
+        if not daily:
+            pieces += FOOT_PIECES[4:]
+        else:
+            pieces = (("今日互动", "今日互动", True), ("系列文章", "微光集系列文章", True)) + pieces
     ok = True
 
     print(f"文章：{art}")
     print()
+
+    image_errors = check_images(clean, xxb, args.wechat)
+    if xxb and not header:
+        image_errors.append("缺小馨宝栏目标题")
+    print("图片与品牌检查：" + ("✗ " + "；".join(image_errors) if image_errors else "✓"))
+    ok &= not image_errors
 
     hits = check_banned(clean)
     print(f"1 禁用标签/属性：{'✓ 0 命中' if not hits else '✗ ' + '、'.join(hits)}")
@@ -222,9 +296,9 @@ def main() -> int:
             ok &= False
         else:
             mtext = foot_path.read_text(encoding="utf-8")
-            have = set(para_texts(html))
+            have = set(para_texts(clean))
             missing = [
-                t for t in para_texts(mtext)
+                t for t in para_texts(strip_comments(mtext))
                 if t and t not in have and not any(r in t for r in REPLACEABLE)
             ]
             print(f"4 foot 逐字比对（母版 {foot_path.name}）："
@@ -242,14 +316,15 @@ def main() -> int:
             ok &= not missing
 
             srcs = re.findall(r'<img[^>]+src="([^"]+)"', mtext)
-            miss_img = [s for s in srcs if s not in html]
+            actual = {url for _, urls in ArticleImages(clean).images for url in urls}
+            miss_img = [s for s in srcs if s not in actual]
             print(f"5 foot 图片：{'✓ 齐备' if not miss_img else f'✗ 缺 {len(miss_img)} 张'}")
             for s in miss_img[:3]:
                 print(f"     · {s[:70]}")
             ok &= not miss_img
 
     hotlink = [t for t in re.findall(r"<img\b[^>]*>", clean)
-               if any(h in t for h in HOTLINK_HOSTS) and "referrerpolicy" not in t]
+               if any(h in t for h in HOTLINK_HOSTS) and not re.search(r"""\sreferrerpolicy\s*=\s*["']no-referrer["']""", t, re.I)]
     print(f"6 防盗链属性：{'✓ 均带 no-referrer' if not hotlink else f'✗ {len(hotlink)} 张缺 referrerpolicy'}")
     for t in hotlink[:3]:
         print(f"     · {t[:70]}")
@@ -276,12 +351,23 @@ def main() -> int:
     ok &= not polluted
 
     # 这条刻意放在「色值统计」之前：色值只是人工核对用，不该挡在结构检查前面
-    missing_p, ordered_p = check_foot_pieces(clean)
+    missing_p, ordered_p = check_foot_pieces(clean, pieces)
     foot_bad = bool(missing_p or ordered_p)
-    print(f"9 foot 五件套：{'✓ 五件齐全且顺序正确' if not foot_bad else '✗ ' + '；'.join(missing_p + ordered_p)}")
+    print(f"9 {'小馨宝' if xxb else '小胰宝'}页尾：{'✓ 齐全且顺序正确' if not foot_bad else '✗ ' + '；'.join(missing_p + ordered_p)}")
     if missing_p:
-        print("     fix：照 assets/template3/foot_template.html 补整块 section，文案逐字照抄（表情/标点别动）")
+        print(f"     fix：照 {foot_path} 补整块 section，文案逐字照抄（表情/标点别动）")
     ok &= not foot_bad
+
+    if xxb:
+        original = art.resolve().parent in (skill_root / "assets/template11_xxb", skill_root / "examples") and art.name.startswith("小馨宝")
+        if original and not args.wechat:
+            print("模板结构检查，不代表占位符已填写")
+        elif re.search(r'【[^】]+】|href=["\x27]#["\x27]|更多往期|发布后请将', clean):
+            print("✗ 小馨宝成稿仍有模板占位符或空链接")
+            ok = False
+        if not daily and "专业指南与理论资源：" not in clean:
+            print("✗ 缺参考文献栏")
+            ok = False
 
     colors = re.findall(r"#[0-9A-Fa-f]{6}", html)
     norm = [c.lower() for c in colors]
